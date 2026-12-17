@@ -806,23 +806,6 @@
       "dark": "Тёмная",
       "system": "Системная"
     },
-    "branding": {
-      "title": "Брендинг",
-      "description": "Выберите цвет акцента логотипа.",
-      "default": "Стандартный",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Aurora",
-      "sunset": "Sunset",
-      "ocean": "Ocean",
-      "forest": "Forest",
-      "berry": "Berry",
-      "carbon": "Carbon",
-      "pixel": "Pixel",
-      "scanlines": "Scanlines",
-      "vhs": "Chrome"
-    },
     "audio": {
       "title": "Качество стриминга",
       "description": "Выберите качество аудио по умолчанию.",

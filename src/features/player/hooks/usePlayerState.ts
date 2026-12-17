@@ -19,7 +19,6 @@ const EMPTY_STATE: PlayerState = {
   audioOutputDeviceId: "default",
   monoAudioEnabled: false,
   miniPlayerStyle: "default",
-  accentVariant: "default",
   pauseOnDeviceChange: true,
   autoplaySimilar: true,
   trackDoubleClickBehavior: "play",

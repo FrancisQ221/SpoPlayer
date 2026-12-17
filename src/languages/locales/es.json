@@ -755,23 +755,6 @@
       "dark": "Oscuro",
       "system": "Sistema"
     },
-    "branding": {
-      "title": "Color de énfasis",
-      "description": "Elige el color de acento para el logotipo y detalles.",
-      "default": "Predeterminado",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Aurora",
-      "sunset": "Atardecer",
-      "ocean": "Océano",
-      "forest": "Bosque",
-      "berry": "Baya",
-      "carbon": "Carbono",
-      "pixel": "Píxel",
-      "scanlines": "Líneas de escaneo",
-      "vhs": "Chrome"
-    },
     "audio": {
       "title": "Calidad de streaming",
       "description": "Selecciona la calidad de audio predeterminada para la reproducción.",

@@ -5,7 +5,6 @@ export { startDynamicLevelingForNewTrack, setDynamicLevelingEnabled } from "./en
 export { setSpatialAudioEnabled, setSpatialAudioSpeed, type SpatialSpeed } from "./engine/spatialAudio";
 export {
   usePlayerStore,
-  type AccentVariant,
   type AudioQuality,
   type MiniPlayerStyle,
   type TrackDoubleClickBehavior,

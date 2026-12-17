@@ -596,7 +596,7 @@ if (!gotTheLock) {
 
     // linux dash/taskbar/launcher icons come from the freedesktop icon theme,
     // not from the window (wayland has no window-icon protocol at all, and
-    // gnome ignores _NET_WM_ICON), so persist the rendered branding icon into
+    // gnome ignores _NET_WM_ICON), so persist the rendered app icon into
     // the user-level hicolor theme and refresh caches best-effort.
     //
     // sizes mirror every one the .deb ships in /usr/share/icons/hicolor so the
@@ -712,7 +712,7 @@ if (!gotTheLock) {
               const runIconTask = async () => {
                 try {
                   if (options?.isDefault) {
-                    // branding back to stock: drop the injected icon and let the
+                    // app icon back to stock: drop the injected icon and let the
                     // packaged system icon win again
                     lastIconBytes = null;
                     await removeLinuxAppIcon(

@@ -771,23 +771,6 @@
       "dark": "Escuro",
       "system": "Sistema"
     },
-    "branding": {
-      "title": "Marca",
-      "description": "Escolha a cor de destaque da logo.",
-      "default": "Padrão",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Aurora",
-      "sunset": "Pôr do sol",
-      "ocean": "Oceano",
-      "forest": "Floresta",
-      "berry": "Amora",
-      "carbon": "Carbono",
-      "pixel": "Pixel",
-      "scanlines": "Scanlines",
-      "vhs": "Cromo"
-    },
     "audio": {
       "title": "Qualidade de streaming",
       "description": "Selecione a qualidade de áudio padrão para a reprodução.",

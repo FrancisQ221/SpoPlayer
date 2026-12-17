@@ -724,23 +724,6 @@
       "dark": "Sombre",
       "system": "Système"
     },
-    "branding": {
-      "title": "Logo",
-      "description": "Choisissez la couleur d'accent du logo.",
-      "default": "Par défaut",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Aurore",
-      "sunset": "Coucher de soleil",
-      "ocean": "Océan",
-      "forest": "Forêt",
-      "berry": "Fruits rouges",
-      "carbon": "Carbone",
-      "pixel": "Pixel",
-      "scanlines": "Lignes de balayage",
-      "vhs": "Chrome"
-    },
     "audio": {
       "title": "Qualité du streaming",
       "description": "Choisissez la qualité audio par défaut pour la lecture.",

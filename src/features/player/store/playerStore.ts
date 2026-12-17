@@ -12,20 +12,6 @@ export type MiniPlayerStyle = "default" | "rounded";
 export type AudioQuality = "low" | "standard" | "high" | "lossless";
 export type TrackDoubleClickBehavior = "play" | "queue";
 export type DefaultPlaybackContext = "resume" | "empty";
-export type AccentVariant =
-  | "default"
-  | "spotify"
-  | "discord"
-  | "telegram"
-  | "aurora"
-  | "sunset"
-  | "ocean"
-  | "forest"
-  | "berry"
-  | "carbon"
-  | "pixel"
-  | "scanlines"
-  | "vhs";
 
 export interface TransportState {
   status: PlayerStatus;
@@ -52,7 +38,6 @@ export interface SessionState {
   shuffle: boolean;
   audioQuality: AudioQuality;
   miniPlayerStyle: MiniPlayerStyle;
-  accentVariant: AccentVariant;
   pauseOnDeviceChange: boolean;
   autoplaySimilar: boolean;
   trackDoubleClickBehavior: TrackDoubleClickBehavior;
@@ -117,7 +102,6 @@ export interface PlayerStore extends PlayerState {
   setPlaybackContextCover: (cover: string | null) => void;
   setAudioQuality: (quality: AudioQuality) => void;
   setMiniPlayerStyle: (style: MiniPlayerStyle) => void;
-  setAccentVariant: (variant: AccentVariant) => void;
   setPauseOnDeviceChange: (value: boolean) => void;
   setAutoplaySimilar: (value: boolean) => void;
   setTrackDoubleClickBehavior: (value: TrackDoubleClickBehavior) => void;
@@ -172,7 +156,6 @@ export const usePlayerStore = create<PlayerStore>()(
       shuffle: false,
       audioQuality: "high",
       miniPlayerStyle: "default",
-      accentVariant: "default",
       pauseOnDeviceChange: true,
       autoplaySimilar: true,
       trackDoubleClickBehavior: "play",
@@ -223,8 +206,6 @@ export const usePlayerStore = create<PlayerStore>()(
       setAudioQuality: (audioQuality) => set({ audioQuality }),
       setMiniPlayerStyle: (miniPlayerStyle: MiniPlayerStyle) =>
         set({ miniPlayerStyle }),
-      setAccentVariant: (accentVariant: AccentVariant) =>
-        set({ accentVariant }),
       setPauseOnDeviceChange: (pauseOnDeviceChange: boolean) =>
         set({ pauseOnDeviceChange }),
       setAutoplaySimilar: (autoplaySimilar: boolean) =>
@@ -305,25 +286,6 @@ export const usePlayerStore = create<PlayerStore>()(
         if (state?.currentTrack) {
           state.status = "paused";
         }
-        // Guard against a persisted accent variant that no longer exists.
-        const validVariants: AccentVariant[] = [
-          "default",
-          "spotify",
-          "discord",
-          "telegram",
-          "aurora",
-          "sunset",
-          "ocean",
-          "forest",
-          "berry",
-          "carbon",
-          "pixel",
-          "scanlines",
-          "vhs",
-        ];
-        if (state && !validVariants.includes(state.accentVariant)) {
-          state.accentVariant = "default";
-        }
         if (state) {
           if (typeof state.playbackRate !== "number" || isNaN(state.playbackRate)) {
             state.playbackRate = 1;
@@ -378,7 +340,6 @@ export const usePlayerStore = create<PlayerStore>()(
         volume: state.volume,
         audioQuality: state.audioQuality,
         miniPlayerStyle: state.miniPlayerStyle,
-        accentVariant: state.accentVariant,
         pauseOnDeviceChange: state.pauseOnDeviceChange,
         autoplaySimilar: state.autoplaySimilar,
         trackDoubleClickBehavior: state.trackDoubleClickBehavior,

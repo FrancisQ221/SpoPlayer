@@ -722,23 +722,6 @@
       "dark": "Koyu",
       "system": "Sistem"
     },
-    "branding": {
-      "title": "Marka",
-      "description": "Logonun vurgu rengini seç.",
-      "default": "Varsayılan",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Kutup Işığı",
-      "sunset": "Gün Batımı",
-      "ocean": "Okyanus",
-      "forest": "Orman",
-      "berry": "Böğürtlen",
-      "carbon": "Karbon",
-      "pixel": "Piksel",
-      "scanlines": "Tarama Çizgileri",
-      "vhs": "Krom"
-    },
     "audio": {
       "title": "Yayın Kalitesi",
       "description": "Çalma için varsayılan ses kalitesini seç.",

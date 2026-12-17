@@ -806,23 +806,6 @@
       "dark": "Темна",
       "system": "Системна"
     },
-    "branding": {
-      "title": "Брендинг",
-      "description": "Виберіть колір акценту логотипу.",
-      "default": "Стандартний",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Aurora",
-      "sunset": "Sunset",
-      "ocean": "Ocean",
-      "forest": "Forest",
-      "berry": "Berry",
-      "carbon": "Carbon",
-      "pixel": "Pixel",
-      "scanlines": "Scanlines",
-      "vhs": "Chrome"
-    },
     "audio": {
       "title": "Якість стрімінгу",
       "description": "Виберіть якість аудіо за замовчуванням.",

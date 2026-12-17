@@ -817,23 +817,6 @@
       "dark": "Dark",
       "system": "System"
     },
-    "branding": {
-      "title": "Branding",
-      "description": "Choose the logo accent color.",
-      "default": "Default",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Aurora",
-      "sunset": "Sunset",
-      "ocean": "Ocean",
-      "forest": "Forest",
-      "berry": "Berry",
-      "carbon": "Carbon",
-      "pixel": "Pixel",
-      "scanlines": "Scanlines",
-      "vhs": "Chrome"
-    },
     "audio": {
       "title": "Streaming Quality",
       "description": "Select the default audio quality for playback.",

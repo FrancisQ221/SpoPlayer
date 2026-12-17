@@ -660,23 +660,6 @@
       "dark": "Dunkel",
       "system": "System"
     },
-    "branding": {
-      "title": "Branding",
-      "description": "Wähle die Akzentfarbe des Logos.",
-      "default": "Standard",
-      "spotify": "Spotify",
-      "discord": "Discord",
-      "telegram": "Telegram",
-      "aurora": "Aurora",
-      "sunset": "Sonnenuntergang",
-      "ocean": "Ozean",
-      "forest": "Wald",
-      "berry": "Beere",
-      "carbon": "Carbon",
-      "pixel": "Pixel",
-      "scanlines": "Scanlines",
-      "vhs": "Chrome"
-    },
     "audio": {
       "title": "Streaming-Qualität",
       "description": "Wähle die Standard-Audioqualität für die Wiedergabe.",
