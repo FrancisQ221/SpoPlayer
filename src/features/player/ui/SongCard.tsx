@@ -42,6 +42,17 @@ export interface SongCardProps {
   isDownloaded?: boolean;
   isCurrent?: boolean;
   isPlaying?: boolean;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (e: React.MouseEvent) => void;
+  trackDragData?: {
+    id: string;
+    title: string;
+    artists?: string;
+    coverUrl?: string;
+    durationMs?: number;
+    explicit?: boolean;
+  };
 }
 
 function SongCard({
@@ -60,6 +71,10 @@ function SongCard({
   isDownloaded = false,
   isCurrent = false,
   isPlaying = false,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
+  trackDragData,
   imageShape = "square",
   trackNumber,
   repostedBy,
@@ -95,6 +110,12 @@ function SongCard({
       e.preventDefault();
       return;
     }
+    if (onToggleSelect && (selectable || e.ctrlKey || e.metaKey || e.shiftKey)) {
+      e.stopPropagation();
+      e.preventDefault();
+      onToggleSelect(e);
+      return;
+    }
     if (!onPlay) return;
     if (!onDoubleClick) {
       onPlay();
@@ -120,13 +141,25 @@ function SongCard({
 
   return (
     <div
-      className={`group w-full flex items-center justify-between rounded-xl ${paddingClass} outline-none transition-all duration-200 ease-out ${
-        isCurrent
-          ? "bg-[var(--accent-primary,#00f59b)]/[0.09] border border-[var(--accent-primary,#00f59b)]/30 shadow-[0_0_20px_rgba(0,245,155,0.12)]"
-          : "border border-transparent"
+      data-current={isCurrent ? "true" : "false"}
+      draggable={Boolean(trackDragData && !showReorderHandle)}
+      onDragStart={
+        trackDragData && !showReorderHandle
+          ? (e) => {
+              e.dataTransfer.setData("application/x-spoplayer-track", JSON.stringify(trackDragData));
+              e.dataTransfer.effectAllowed = "copy";
+            }
+          : undefined
+      }
+      className={`spoplayer-track-row group w-full flex items-center justify-between rounded-xl ${paddingClass} outline-none transition-all duration-200 ease-out ${
+        selected
+          ? "bg-[var(--accent-primary,#00f59b)]/15 border border-[var(--accent-primary,#00f59b)]/50"
+          : isCurrent
+            ? "bg-[var(--accent-primary,#00f59b)]/[0.09] border border-[var(--accent-primary,#00f59b)]/30 shadow-[0_0_20px_rgba(0,245,155,0.12)]"
+            : "border border-transparent"
       } ${
         className ?? ""
-      } ${onPlay ? "cursor-pointer" : ""} ${onPlay && !className?.includes("hover:bg-") && !isCurrent ? "hover:bg-border-alpha-14 hover:border-white/[0.06] hover:translate-x-[2px]" : ""}`}
+      } ${onPlay ? "cursor-pointer" : ""} ${onPlay && !className?.includes("hover:bg-") && !isCurrent && !selected ? "hover:bg-border-alpha-14 hover:border-white/[0.06] hover:translate-x-[2px]" : ""}`}
       onClick={handleClick}
       onPointerDown={(e) => {
         if (clickTimerRef.current) {
@@ -158,18 +191,57 @@ function SongCard({
       tabIndex={onPlay ? 0 : undefined}
     >
       <div className={`flex items-center ${gapClass} min-w-0`}>
+        {selectable && onToggleSelect && (
+          <button
+            type="button"
+            data-prevent-drag
+            aria-label={selected ? "Quitar de selección" : "Seleccionar pista"}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSelect(e);
+            }}
+            className={`w-[18px] h-[18px] rounded-[5px] border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+              selected
+                ? "bg-[var(--accent-primary,#00f59b)] border-[var(--accent-primary,#00f59b)] text-black"
+                : "bg-white/[0.04] border-white/25 hover:border-white/55 text-transparent"
+            }`}
+          >
+            {selected && <span className="text-[11px] font-bold leading-none">✓</span>}
+          </button>
+        )}
         {trackNumber !== undefined ? (
           <div
-            className={`flex ${imageSizeClass} shrink-0 items-center justify-center ${titleSizeClass} text-text-tertiary`}
+            className={`spoplayer-track-index flex ${imageSizeClass} shrink-0 items-center justify-center ${titleSizeClass} ${
+              isCurrent ? "text-[var(--accent-primary,#00f59b)] font-semibold" : "text-text-tertiary"
+            }`}
             style={{
               fontFamily: "var(--font-inter), sans-serif",
               fontWeight: 400,
             }}
           >
-            {trackNumber}
+            {isPlaying ? (
+              <div className="flex items-end justify-center gap-[2px] h-[14px]" aria-label="Reproduciendo ahora">
+                <span className="spoplayer-eq-bar" />
+                <span className="spoplayer-eq-bar" />
+                <span className="spoplayer-eq-bar" />
+                <span className="spoplayer-eq-bar" />
+              </div>
+            ) : (
+              trackNumber
+            )}
           </div>
         ) : (
           <div
+            draggable={Boolean(trackDragData && showReorderHandle)}
+            onDragStart={
+              trackDragData && showReorderHandle
+                ? (e) => {
+                    e.stopPropagation();
+                    e.dataTransfer.setData("application/x-spoplayer-track", JSON.stringify(trackDragData));
+                    e.dataTransfer.effectAllowed = "copy";
+                  }
+                : undefined
+            }
             className={`relative ${imageSizeClass} shrink-0 overflow-hidden bg-bg-panel flex items-center justify-center ${
               imageShape === "circle" ? "rounded-full" : "rounded-md"
             }`}
@@ -218,6 +290,22 @@ function SongCard({
             >
               {highlight ? <HighlightedText text={title} query={highlight} /> : title}
             </h3>
+            {isCurrent && (
+              <span
+                title={isPlaying ? "Sonando ahora" : "Pista activa en pausa"}
+                className="inline-flex items-end gap-[1.5px] h-[10px] px-1.5 py-0.5 rounded-full bg-[var(--accent-primary,#00f59b)]/15 border border-[var(--accent-primary,#00f59b)]/30 shrink-0"
+              >
+                {isPlaying ? (
+                  <>
+                    <span className="spoplayer-eq-bar !w-[2px]" />
+                    <span className="spoplayer-eq-bar !w-[2px]" />
+                    <span className="spoplayer-eq-bar !w-[2px]" />
+                  </>
+                ) : (
+                  <span className="w-[4px] h-[4px] rounded-full bg-[var(--accent-primary,#00f59b)] self-center" />
+                )}
+              </span>
+            )}
             {repostedBy && (
               <div
                 className="flex items-center gap-[4px] text-text-tertiary text-[13px]"

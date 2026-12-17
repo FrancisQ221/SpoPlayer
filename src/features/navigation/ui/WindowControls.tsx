@@ -1,6 +1,4 @@
 import { useTranslation } from "@/languages";
-import { LuMinus, LuSquare, LuX } from "react-icons/lu";
-import { useIsContentTransparent } from "@/features/settings/store/customizationStore";
 import { useWindowState } from "../hooks/useWindowState";
 import { useWindowAnimationStore } from "@/shared/ui";
 
@@ -11,19 +9,14 @@ export interface WindowControlsProps {
   isFullscreen?: boolean;
 }
 
-// the window goes away right under the cursor (minimize / into the overlay), so
-// chromium never sees the pointer leave and the button keeps its hover look when the
-// window comes back. while this flag is on the control buttons drop their hover
-// highlight; it clears on the first real mouse move after the window is back.
+// Clears stale hover state after minimize/close animation
 function suppressStaleHover() {
   const root = document.documentElement;
   root.setAttribute("data-hover-reset", "");
   (document.activeElement as HTMLElement | null)?.blur?.();
   let wentAway = false;
   const clear = () => root.removeAttribute("data-hover-reset");
-  const onAway = () => {
-    wentAway = true;
-  };
+  const onAway = () => { wentAway = true; };
   const onBack = () => {
     if (!wentAway) return;
     window.removeEventListener("blur", onAway);
@@ -35,6 +28,44 @@ function suppressStaleHover() {
   window.addEventListener("blur", onAway);
   window.addEventListener("focus", onBack);
   document.addEventListener("visibilitychange", onVisibility);
+}
+
+/** Minimize icon — horizontal line */
+function MinimizeIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
+      <line x1="1.5" y1="5" x2="8.5" y2="5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Maximize icon — square outline */
+function MaximizeIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
+      <rect x="1.5" y="1.5" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/** Restore icon — two overlapping squares */
+function RestoreIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
+      <path d="M3 7.5H1.5V2.5H6.5V4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="3" y="4" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+/** Close icon — × */
+function CloseIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
+      <line x1="1.8" y1="1.8" x2="8.2" y2="8.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="8.2" y1="1.8" x2="1.8" y2="8.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 export default function WindowControls({
@@ -49,7 +80,6 @@ export default function WindowControls({
   const isHyprland = window.spoplayerElectron?.isHyprland ?? false;
 
   const handleMinimize = () => {
-    // macos fullscreen spaces and hyprland tiling wm prohibit/ignore minimizing
     if (isWindowFullScreen || isHyprland) return;
     suppressStaleHover();
     useWindowAnimationStore.getState().triggerMinimize();
@@ -63,105 +93,68 @@ export default function WindowControls({
     useWindowAnimationStore.getState().triggerClose();
   };
 
-  const isDarkMode = isFullscreen;
   const isMinimizeDisabled = isWindowFullScreen || isHyprland;
-  const hasCustomBg = useIsContentTransparent();
-  const isGlass = hasCustomBg || variant === "glass";
 
   return (
     <div
       style={style}
       className={`absolute top-0 right-0 z-[80] flex items-center justify-end pointer-events-none select-none ${className}`.trim()}
     >
-      <div
-        data-no-window-drag
-        data-no-tooltip="true"
-        data-window-controls
-        className={`flex items-center h-[32px] min-h-[32px] max-h-[32px] box-border border-b border-l border-black/10 dark:border-white/10 pointer-events-auto transition-colors ${
-          isFullscreen
-            ? "bg-black/80 text-white border-white/10"
-            : isGlass
-              ? "bg-bg-panel/85 dark:bg-black/60 backdrop-blur-xl text-text-primary border-black/10 dark:border-white/10"
-              : isDarkMode
-                ? "bg-black/80 text-white backdrop-blur-xl border-white/10"
-                : "bg-bg-panel text-text-primary border-border-primary/50"
-        }`}
-      >
-        <button
-          type="button"
-          onClick={isMinimizeDisabled ? undefined : handleMinimize}
-          disabled={isMinimizeDisabled}
-          aria-disabled={isMinimizeDisabled}
+        {/* Traffic-light cluster */}
+        <div
+          data-no-window-drag
           data-no-tooltip="true"
-          className={`flex items-center justify-center w-[46px] h-[32px] min-w-[46px] min-h-[32px] max-h-[32px] border-r border-black/10 dark:border-white/10 border-t-0 border-b-0 border-l-0 bg-transparent transition-colors ${
-            isMinimizeDisabled
-              ? "opacity-30 cursor-not-allowed pointer-events-none"
-              : isFullscreen
-                ? "text-white/80 hover:text-white hover:bg-white/10 active:bg-white/20 cursor-pointer"
-                : isGlass
-                  ? "text-text-primary hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/20 dark:active:bg-white/20 cursor-pointer"
-                  : isDarkMode
-                    ? "text-white/70 hover:text-white hover:bg-white/10 active:bg-white/20 cursor-pointer"
-                    : "text-text-primary hover:bg-black/[0.08] dark:hover:bg-white/[0.12] active:bg-black/[0.15] cursor-pointer"
-          }`}
-          aria-label="Minimize"
+          data-window-controls
+          className="wc-group pointer-events-auto flex items-center gap-[7px] h-[52px] px-[14px]"
         >
-          <LuMinus size={14} />
-        </button>
-        <button
-          type="button"
-          onClick={handleMaximize}
-          data-no-tooltip="true"
-          className={`flex items-center justify-center w-[46px] h-[32px] min-w-[46px] min-h-[32px] max-h-[32px] border-r border-black/10 dark:border-white/10 border-t-0 border-b-0 border-l-0 cursor-pointer bg-transparent transition-colors ${
-            isFullscreen
-              ? "text-white/80 hover:text-white hover:bg-white/10 active:bg-white/20"
-              : isGlass
-                ? "text-text-primary hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/20 dark:active:bg-white/20"
-                : isDarkMode
-                  ? "text-white/70 hover:text-white hover:bg-white/10 active:bg-white/20"
-                  : "text-text-primary hover:bg-black/[0.08] dark:hover:bg-white/[0.12] active:bg-black/[0.15]"
-          }`}
-          aria-label={
-            isWindowFullScreen
-              ? t("common.exitFullscreen")
-              : isWindowMaximized
-                ? t("common.restore")
-                : t("common.maximize")
-          }
-        >
-          {isWindowMaximized ? (
-            <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.2">
-              <path d="M2.5 8.5H1.5V1.5H8.5V2.5" />
-              <rect x="3.5" y="3.5" width="6" height="6" rx="0.5" />
-            </svg>
-          ) : (
-            <LuSquare size={11} />
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={handleClose}
-          data-no-tooltip="true"
-          className={`flex items-center justify-center w-[46px] h-[32px] min-w-[46px] min-h-[32px] max-h-[32px] cursor-pointer border-none bg-transparent transition-colors hover:bg-[#E81123] hover:text-white active:bg-[#C4101F] ${
-            isFullscreen
-              ? "text-white/80"
-              : isGlass
-                ? "text-text-primary"
-                : isDarkMode
-                  ? "text-white/70"
-                  : "text-text-primary"
-          }`}
-          aria-label="Close"
-        >
-          <LuX size={14} />
-        </button>
+          {/* Close */}
+          <button
+            type="button"
+            onClick={handleClose}
+            data-no-tooltip="true"
+            aria-label="Close"
+            className="wc-btn wc-close"
+          >
+            <span className="wc-btn-icon"><CloseIcon /></span>
+            <span className="wc-tooltip">Cerrar</span>
+          </button>
+
+          {/* Minimize */}
+          <button
+            type="button"
+            onClick={isMinimizeDisabled ? undefined : handleMinimize}
+            disabled={isMinimizeDisabled}
+            aria-disabled={isMinimizeDisabled}
+            data-no-tooltip="true"
+            aria-label="Minimize"
+            className="wc-btn wc-minimize"
+          >
+            <span className="wc-btn-icon"><MinimizeIcon /></span>
+            <span className="wc-tooltip">Minimizar</span>
+          </button>
+
+          {/* Maximize / Restore */}
+          <button
+            type="button"
+            onClick={handleMaximize}
+            data-no-tooltip="true"
+            aria-label={
+              isWindowFullScreen
+                ? t("common.exitFullscreen")
+                : isWindowMaximized
+                  ? t("common.restore")
+                  : t("common.maximize")
+            }
+            className="wc-btn wc-maximize"
+          >
+            <span className="wc-btn-icon">
+              {isWindowMaximized ? <RestoreIcon /> : <MaximizeIcon />}
+            </span>
+            <span className="wc-tooltip">
+              {isWindowMaximized ? "Restaurar" : "Maximizar"}
+            </span>
+          </button>
+        </div>
       </div>
-    </div>
   );
 }
-
-
-
-
-
-

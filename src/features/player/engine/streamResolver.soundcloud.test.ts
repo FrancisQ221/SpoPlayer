@@ -78,7 +78,10 @@ describe("resolvePlaybackStream for soundcloud ids", () => {
 
     const stream = await resolvePlaybackStream(track("sc:7"));
 
-    expect(mocks.resolveDirectAudioStream).toHaveBeenCalledWith("4NRXx6U8ABQ", { signal: undefined });
+    expect(mocks.resolveDirectAudioStream).toHaveBeenCalledWith(
+      "4NRXx6U8ABQ",
+      expect.objectContaining({ signal: undefined }),
+    );
     expect(stream).toMatchObject({ url: directStream.url });
   });
 

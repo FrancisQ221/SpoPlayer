@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { usePlayerState } from "@/features/player/hooks/usePlayerState";
 import { playerEngine } from "@/features/player/engine/playerEngine";
 import {
   useIsTrackLiked,
   useLikeTrack,
   useUnlikeTrack,
-  useModalStore,
 } from "@/features/library";
+import { useLyricsStore } from "@/features/lyrics";
 import { useCoverSrc } from "@/features/covers";
 import { getAuthSession } from "@/shared/api";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -27,6 +27,46 @@ export function useOverlaySync() {
   const likeMutation = useLikeTrack();
   const unlikeMutation = useUnlikeTrack();
   const isTogglingLikeRef = useRef(false);
+
+  const syncedLines = useLyricsStore((s) => s.syncedLines);
+  const braccatoLyrics = useLyricsStore((s) => s.braccatoLyrics);
+  const currentLyricsTrackId = useLyricsStore((s) => s.currentLyricsTrackId);
+
+  const normalizedLyrics = useMemo(() => {
+    if (!currentTrack?.id || currentLyricsTrackId !== currentTrack.id) return [];
+    if (syncedLines && syncedLines.length > 0) {
+      return syncedLines.map((l) => ({
+        timeMs: l.timeMs,
+        text: l.text || (l.words ? l.words.map((w) => w.text).join("") : ""),
+      }));
+    }
+    if (braccatoLyrics && braccatoLyrics.length > 0) {
+      return braccatoLyrics.map((b) => ({
+        timeMs: b.startTimeMs ?? 0,
+        text: b.words || "",
+      }));
+    }
+    return [];
+  }, [currentTrack?.id, currentLyricsTrackId, syncedLines, braccatoLyrics]);
+
+  let activeLyricLine: string | undefined;
+  let nextLyricLine: string | undefined;
+  if (normalizedLyrics.length > 0) {
+    let activeIdx = -1;
+    for (let i = 0; i < normalizedLyrics.length; i++) {
+      if (normalizedLyrics[i].timeMs <= player.positionMs) {
+        activeIdx = i;
+      } else {
+        break;
+      }
+    }
+    if (activeIdx >= 0) {
+      activeLyricLine = normalizedLyrics[activeIdx]?.text?.trim() || undefined;
+      nextLyricLine = normalizedLyrics[activeIdx + 1]?.text?.trim() || undefined;
+    } else if (normalizedLyrics[0]?.text) {
+      nextLyricLine = normalizedLyrics[0].text.trim();
+    }
+  }
 
   // Sync auth status to Electron overlay manager
   useEffect(() => {
@@ -147,7 +187,8 @@ export function useOverlaySync() {
         case "focusMainWindow":
           break;
         case "openSettings":
-          useModalStore.getState().openSettings();
+          // Navigate to settings page instead of opening modal
+          window.location.hash = "#/settings";
           break;
       }
     });
@@ -162,10 +203,9 @@ export function useOverlaySync() {
 
     const artistName =
       (currentTrack?.artists && typeof currentTrack.artists === "string" ? currentTrack.artists : "") ||
-      ((currentTrack as any)?.artist && typeof (currentTrack as any).artist === "string" ? (currentTrack as any).artist : "") ||
       (Array.isArray(currentTrack?.artistList) && currentTrack.artistList.length > 0
         ? currentTrack.artistList
-            .map((a: any) => (typeof a === "string" ? a : a?.name))
+            .map((a) => (typeof a === "string" ? a : a?.name))
             .filter(Boolean)
             .join(", ")
         : "") ||
@@ -191,6 +231,8 @@ export function useOverlaySync() {
       durationMs: player.durationMs,
       volume: player.volume,
       isLiked,
+      lyricLine: activeLyricLine,
+      nextLyricLine,
     };
 
     window.spoplayerElectron.overlayUpdateState(payload);
@@ -203,5 +245,7 @@ export function useOverlaySync() {
     currentTrack,
     effectiveCover,
     isLiked,
+    activeLyricLine,
+    nextLyricLine,
   ]);
 }

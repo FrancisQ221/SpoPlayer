@@ -13,8 +13,9 @@ import { TimelineSlider, formatPlaybackTime } from "./TimelineSlider";
 import { CoverImage } from "@/features/covers";
 import { extractPaletteFromImage } from "@/features/settings/lib/extractPalette";
 import { useLyricsStore } from "@/features/lyrics";
+import { useEffectiveLayoutId } from "@/features/settings/store/customizationStore";
 
-export type VisualizerMode = "spectrum" | "waves" | "orbital" | "starlight";
+export type VisualizerMode = "theme" | "spectrum" | "waves" | "orbital" | "starlight";
 
 interface AudioVisualizerModalProps {
   open: boolean;
@@ -69,9 +70,6 @@ function getOrCreateAnalyser(): AnalyserNode | null {
     if (sourceNode) {
       try {
         sourceNode.connect(sharedAnalyser);
-        if (!win.__spoplayer_pitch_graph) {
-          sharedAnalyser.connect(ctx.destination);
-        }
       } catch {}
     }
 
@@ -311,8 +309,12 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
   onClose,
 }: AudioVisualizerModalProps) {
   const player = usePlayerState();
+  const themeId = useEffectiveLayoutId();
+  const themeIdRef = useRef(themeId);
+  themeIdRef.current = themeId;
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [mode, setMode] = useState<VisualizerMode>("spectrum");
+  const [mode, setMode] = useState<VisualizerMode>("theme");
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [zenPalette, setZenPalette] = useState<ZenPalette>(FALLBACK_PALETTE);
@@ -345,6 +347,19 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
     hideControlsTimerRef.current = setTimeout(() => setControlsVisible(false), 4000);
   }, []);
 
+  useEffect(() => {
+    if (!open && hideControlsTimerRef.current) {
+      clearTimeout(hideControlsTimerRef.current);
+      hideControlsTimerRef.current = null;
+    }
+    return () => {
+      if (hideControlsTimerRef.current) {
+        clearTimeout(hideControlsTimerRef.current);
+        hideControlsTimerRef.current = null;
+      }
+    };
+  }, [open]);
+
   // ── Keyboard shortcuts ──────────────────────────────────────────────────────
   useEffect(() => {
     if (!open) return;
@@ -356,10 +371,11 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
         playerEngine.togglePlayPause();
       } else if (e.key === "v" || e.key === "V") {
         setMode((prev) => {
+          if (prev === "theme") return "spectrum";
           if (prev === "spectrum") return "waves";
           if (prev === "waves") return "orbital";
           if (prev === "orbital") return "starlight";
-          return "spectrum";
+          return "theme";
         });
       }
     };
@@ -457,8 +473,239 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
+      // ═══════ MODE: THEME-EXCLUSIVE VISUALIZER ═════════════════════════════
+      if (mode === "theme") {
+        const activeThemeId = themeIdRef.current;
+
+        if (activeThemeId === "nocturne-vinyl") {
+          // Warm Valve Studio Osciloscopio + Radial Audio Ring
+          const cx = w / 2;
+          const cy = h * 0.44;
+          const warmBg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.72);
+          warmBg.addColorStop(0, `rgba(120, 53, 15, ${0.22 + bass * 0.16})`);
+          warmBg.addColorStop(0.55, "rgba(28, 16, 10, 0.92)");
+          warmBg.addColorStop(1, "#090604");
+          ctx.fillStyle = warmBg;
+          ctx.fillRect(0, 0, w, h);
+
+          // Horizontal Phosphor Valve Waveform
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const binIdx = Math.floor((x / w) * bufferLength);
+            const v = ((freq[binIdx] ?? 0) / 255) * 2 - 1;
+            const y = cy + Math.sin(x * 0.015 + phase * 2) * (18 + bass * 42) + v * 35;
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(251, 146, 60, ${0.35 + mid * 0.35})`;
+          ctx.lineWidth = 2;
+          ctx.shadowColor = "#f97316";
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+
+          // Radial Golden Oscilloscope Ring around LP Vinyl
+          const ringR = 142 + bass * 18;
+          ctx.beginPath();
+          const steps = 96;
+          for (let i = 0; i <= steps; i++) {
+            const ang = (i / steps) * Math.PI * 2;
+            const binVal = (freq[Math.floor(((i % steps) / steps) * bufferLength)] ?? 0) / 255;
+            const rad = ringR + binVal * 46;
+            const rx = cx + Math.cos(ang) * rad;
+            const ry = cy + Math.sin(ang) * rad;
+            i === 0 ? ctx.moveTo(rx, ry) : ctx.lineTo(rx, ry);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = `rgba(253, 186, 116, ${0.65 + treble * 0.35})`;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+        } else if (activeThemeId === "cosmos") {
+          // Black Hole Event Horizon + Accretion Disk + Warp Stars
+          const cx = w / 2;
+          const cy = h * 0.44;
+          const spaceBg = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(w, h) * 0.8);
+          spaceBg.addColorStop(0, `rgba(14, 116, 144, ${0.18 + bass * 0.2})`);
+          spaceBg.addColorStop(0.45, "rgba(8, 18, 42, 0.94)");
+          spaceBg.addColorStop(1, "#030712");
+          ctx.fillStyle = spaceBg;
+          ctx.fillRect(0, 0, w, h);
+
+          // Accretion Disk Ellipses
+          for (let r = 0; r < 6; r++) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.28 + Math.sin(phase * 0.4 + r) * 0.04);
+            ctx.scale(1, 0.36 + r * 0.04);
+            ctx.beginPath();
+            ctx.arc(0, 0, 145 + r * 26 + bass * 22, 0, Math.PI * 2);
+            ctx.strokeStyle = r % 2 === 0
+              ? `rgba(56, 189, 248, ${0.42 - r * 0.05 + overall * 0.25})`
+              : `rgba(129, 140, 248, ${0.35 - r * 0.04})`;
+            ctx.lineWidth = 2.5 - r * 0.25;
+            ctx.shadowColor = "#38bdf8";
+            ctx.shadowBlur = 16;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Warp Speed Radial Stars
+          for (const p of particles) {
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+            const dist = Math.max(20, Math.hypot(dx, dy));
+            const speed = (isPlaying ? 1.5 + overall * 9 : 0.4) * (dist / 250);
+            p.x += (dx / dist) * speed;
+            p.y += (dy / dist) * speed;
+            if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
+              const a = Math.random() * Math.PI * 2;
+              const startR = 110 + Math.random() * 60;
+              p.x = cx + Math.cos(a) * startR;
+              p.y = cy + Math.sin(a) * startR;
+            }
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - (dx / dist) * (4 + overall * 14), p.y - (dy / dist) * (4 + overall * 14));
+            ctx.strokeStyle = `rgba(186, 230, 253, ${0.4 + treble * 0.5})`;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
+
+        } else if (activeThemeId === "nebula") {
+          // Silky Aurora Borealis Curtains + Bioluminescent Pollen
+          ctx.fillStyle = "#0a0714";
+          ctx.fillRect(0, 0, w, h);
+          const auroraColors = [
+            "rgba(168, 85, 247, 0.34)",
+            "rgba(6, 182, 212, 0.30)",
+            "rgba(236, 72, 153, 0.26)",
+          ];
+          for (let c = 0; c < 3; c++) {
+            ctx.beginPath();
+            const baseY = h * (0.35 + c * 0.12);
+            for (let x = 0; x <= w; x += 12) {
+              const bin = (freq[Math.floor((x / w) * bufferLength)] ?? 0) / 255;
+              const y = baseY + Math.sin(x * 0.005 + phase * (0.7 + c * 0.25)) * (55 + mid * 80) - bin * 45;
+              x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            const aurGrad = ctx.createLinearGradient(0, baseY - 100, 0, h);
+            aurGrad.addColorStop(0, auroraColors[c]);
+            aurGrad.addColorStop(1, "rgba(10, 7, 20, 0)");
+            ctx.fillStyle = aurGrad;
+            ctx.fill();
+          }
+          for (const p of particles) {
+            p.y -= (isPlaying ? 0.8 + mid * 2.5 : 0.25);
+            p.x += Math.sin(phase + p.y * 0.02) * 0.6;
+            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * (1 + treble * 1.4), 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(192, 132, 252, ${0.45 + treble * 0.45})`;
+            ctx.shadowColor = "#22d3ee";
+            ctx.shadowBlur = 10;
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+
+        } else if (activeThemeId === "initial-d") {
+          // Touge Night Highway Perspective + Giant 9K RPM Tachometer + Shift Flash
+          const cx = w / 2;
+          const cy = h * 0.44;
+          const shiftFlash = isPlaying && bass > 0.68;
+          ctx.fillStyle = shiftFlash ? "#1a0808" : "#0b0b0d";
+          ctx.fillRect(0, 0, w, h);
+
+          // Perspective Touge Road Lines rushing toward viewer
+          const horizonY = h * 0.52;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 40, horizonY); ctx.lineTo(w * 0.08, h);
+          ctx.moveTo(cx + 40, horizonY); ctx.lineTo(w * 0.92, h);
+          ctx.stroke();
+
+          // Center Dashed Highway Stripe
+          const dashOffset = (phase * (isPlaying ? 180 + overall * 220 : 20)) % 60;
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([28, 32]);
+          ctx.lineDashOffset = -dashOffset;
+          ctx.beginPath();
+          ctx.moveTo(cx, horizonY);
+          ctx.lineTo(cx, h);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Giant Radial 9K RPM Tachometer Ring around cover
+          const tachR = 165;
+          const startAng = Math.PI * 0.78;
+          const endAng = Math.PI * 2.22;
+          const rpmRatio = isPlaying ? Math.min(1, 0.25 + overall * 0.95) : 0.12;
+          ctx.beginPath();
+          ctx.arc(cx, cy, tachR, startAng, endAng);
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.lineWidth = 10;
+          ctx.stroke();
+
+          const activeEnd = startAng + (endAng - startAng) * rpmRatio;
+          ctx.beginPath();
+          ctx.arc(cx, cy, tachR, startAng, activeEnd);
+          ctx.strokeStyle = rpmRatio > 0.75 ? "#ef4444" : "#f59e0b";
+          ctx.shadowColor = rpmRatio > 0.75 ? "#ef4444" : "#f59e0b";
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 10;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+        } else {
+          // Neo Tokyo: Cyberpunk Skyline Equalizer + Wet Reflection + Neon Rain
+          ctx.fillStyle = "#09060d";
+          ctx.fillRect(0, 0, w, h);
+
+          // Diagonal Neon Rain
+          ctx.lineWidth = 1.2;
+          for (let r = 0; r < 45; r++) {
+            const rx = ((r * 73 + phase * 180) % (w + 120)) - 60;
+            const ry = ((r * 137 + phase * 420) % (h + 120)) - 60;
+            ctx.strokeStyle = r % 2 === 0 ? "rgba(255, 113, 206, 0.28)" : "rgba(1, 205, 254, 0.28)";
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 8, ry + 26);
+            ctx.stroke();
+          }
+
+          // Skyscraper Skyline Bars + Wet Asphalt Reflection
+          const towers = 28;
+          const tw = (w * 0.84) / towers;
+          const startX = w * 0.08;
+          const floorY = h * 0.74;
+          for (let i = 0; i < towers; i++) {
+            const val = (freq[Math.floor((i / towers) * bufferLength)] ?? 0) / 255;
+            const th = Math.max(28, val * h * 0.42 + ((i * 19) % 45));
+            const tx = startX + i * tw;
+            const isPink = i % 2 === 0;
+            const towerColor = isPink ? "rgba(255, 113, 206, 0.72)" : "rgba(1, 205, 254, 0.72)";
+
+            ctx.fillStyle = "rgba(18, 12, 24, 0.9)";
+            ctx.fillRect(tx + 2, floorY - th, tw - 4, th);
+            ctx.fillStyle = towerColor;
+            ctx.fillRect(tx + 2, floorY - th, tw - 4, 3);
+
+            // Wet reflection below floorY
+            const refGrad = ctx.createLinearGradient(tx, floorY, tx, floorY + th * 0.45);
+            refGrad.addColorStop(0, isPink ? "rgba(255, 113, 206, 0.25)" : "rgba(1, 205, 254, 0.25)");
+            refGrad.addColorStop(1, "rgba(9, 6, 13, 0)");
+            ctx.fillStyle = refGrad;
+            ctx.fillRect(tx + 2, floorY + 2, tw - 4, th * 0.45);
+          }
+        }
+
       // ═══════ MODE: SPECTRUM ═══════════════════════════════════════════════
-      if (mode === "spectrum") {
+      } else if (mode === "spectrum") {
         const numBars = Math.min(bufferLength, 80);
         const totalBarWidth = w * 0.78;
         const gap = 3;
@@ -487,7 +734,7 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
 
           ctx.fillStyle = grad;
           ctx.beginPath();
-          // @ts-ignore – roundRect is standard in modern browsers
+          // roundRect is part of the Canvas 2D API (Chrome 99+, Firefox 112+, Safari 15.4+)
           ctx.roundRect(x, y, barW, barH, [Math.min(barW / 2, 4), Math.min(barW / 2, 4), 0, 0]);
           ctx.fill();
 
@@ -685,6 +932,12 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
       window.removeEventListener("resize", resize);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
+  // `zenPaletteRef` is intentionally excluded from the deps array: the render
+  // loop reads it on every frame via `zenPaletteRef.current`, so we do NOT want
+  // to restart the entire animation loop each time the palette changes (that
+  // would cause a 1-frame flicker). The ref is kept in sync via the palette
+  // useEffect above. `mode` and `open` must remain so the loop restarts when
+  // the visualizer opens or the user switches modes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mode, isPlaying]);
 
@@ -692,6 +945,16 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
 
   const durationMs = player.durationMs || 1;
   const pal = zenPalette;
+  const themeModeLabel =
+    themeId === "nocturne-vinyl"
+      ? "Osciloscopio LP"
+      : themeId === "cosmos"
+        ? "Horizonte"
+        : themeId === "nebula"
+          ? "Aurora"
+          : themeId === "initial-d"
+            ? "Touge RPM"
+            : "Neo Skyline";
 
   return (
     <AnimatePresence>
@@ -727,6 +990,7 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
               style={{ borderColor: hsl(pal.h, pal.s, pal.l, 0.25) }}>
               {(
                 [
+                  { id: "theme",     label: themeModeLabel },
                   { id: "spectrum",  label: "Espectro" },
                   { id: "waves",     label: "Ondas" },
                   { id: "orbital",   label: "Aura Orbital" },
@@ -766,15 +1030,37 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
             </button>
           </div>
 
-          {/* Album Art — glowing with cover color */}
+          {/* Album Art — adapted per active theme */}
           <div className="relative z-10 flex flex-col items-center justify-center -mt-6 pointer-events-none">
             <div
-              className="relative rounded-3xl overflow-hidden border-2 transition-all duration-700"
+              className={`relative overflow-hidden border-2 transition-all duration-700 ${
+                themeId === "nocturne-vinyl" || themeId === "cosmos"
+                  ? "rounded-full"
+                  : themeId === "initial-d"
+                    ? "rounded-md"
+                    : themeId === "neo-tokyo"
+                      ? "rounded-xl"
+                      : "rounded-3xl"
+              }`}
               style={{
                 width: 220,
                 height: 220,
-                borderColor: hsl(pal.h, pal.s, pal.l, 0.5),
-                boxShadow: `0 0 60px ${hsl(pal.h, pal.s, pal.l, 0.35)}, 0 0 120px ${hsl(pal.h, pal.s, pal.l, 0.18)}`,
+                borderColor:
+                  themeId === "initial-d"
+                    ? "#ffffff"
+                    : themeId === "neo-tokyo"
+                      ? "#ff71ce"
+                      : hsl(pal.h, pal.s, pal.l, 0.55),
+                boxShadow:
+                  themeId === "initial-d"
+                    ? "6px 6px 0 #ef4444, 0 0 40px rgba(0,0,0,0.8)"
+                    : themeId === "neo-tokyo"
+                      ? "0 0 40px rgba(255,113,206,0.45), 0 0 70px rgba(1,205,254,0.3)"
+                      : `0 0 60px ${hsl(pal.h, pal.s, pal.l, 0.35)}, 0 0 120px ${hsl(pal.h, pal.s, pal.l, 0.18)}`,
+                animation:
+                  themeId === "nocturne-vinyl" && isPlaying
+                    ? "spin 14s linear infinite"
+                    : undefined,
               }}
             >
               <CoverImage
@@ -782,9 +1068,14 @@ export const AudioVisualizerModal = memo(function AudioVisualizerModal({
                 alt={track?.title || "Artwork"}
                 className="w-full h-full object-cover"
               />
+              {themeId === "nocturne-vinyl" && (
+                <div className="absolute inset-0 m-auto w-9 h-9 rounded-full bg-gradient-to-tr from-[#9c8e82] via-orange-400 to-[#fed7aa] border-2 border-[#0e0c0a] flex items-center justify-center shadow-lg">
+                  <div className="w-3 h-3 rounded-full bg-[#0e0c0a]" />
+                </div>
+              )}
               {isPlaying && (
                 <div className="absolute inset-0 pointer-events-none"
-                  style={{ background: `linear-gradient(to top, ${hsl(pal.h, pal.s, 10, 0.45)}, transparent)` }} />
+                  style={{ background: `linear-gradient(to top, ${hsl(pal.h, pal.s, 10, 0.35)}, transparent)` }} />
               )}
             </div>
 

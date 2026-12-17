@@ -17,6 +17,6 @@ export interface LibraryItemViewModel {
 }
 export type LibrarySortOption = "recent" | "title" | "creator";
 
-export type LibraryViewMode = "grid" | "list";
+export type LibraryViewMode = "grid" | "list" | "coverflow";
 
 export type PlaylistVariant = "playlist" | "artist";

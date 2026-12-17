@@ -33,5 +33,4 @@ export {
 } from "./ui/SongCardWithMenu";
 export { VolumePicker, type VolumePickerProps } from "./ui/VolumePicker";
 export { SpeedPitchPicker, type SpeedPitchPickerProps } from "./ui/SpeedPitchPicker";
-export { EqualizerModal } from "./ui/EqualizerModal";
 export { useEqualizerStore, EQUALIZER_PRESETS, EQUALIZER_BANDS } from "./store/equalizerStore";

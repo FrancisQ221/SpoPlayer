@@ -4,6 +4,7 @@ import DropdownMenu from "@/shared/ui/DropdownMenu";
 import type { DropdownMenuItem } from "@/shared/ui/DropdownMenu";
 import ExplicitBadge from "@/shared/ui/ExplicitBadge";
 import CoverImage from "@/features/covers/ui/CoverImage";
+import { PlayFill } from "@mingcute/react";
 
 export interface AlbumCardProps {
   id: string;
@@ -63,18 +64,24 @@ function AlbumCard({
     <div onContextMenu={handleContextMenu}>
       <Link
         to={`/collection?type=album&id=${encodeURIComponent(id)}`}
-        className={`group flex flex-col gap-[8px] no-underline cursor-pointer ${className}`}
+        className={`spoplayer-media-card group flex flex-col gap-[8px] no-underline cursor-pointer ${className}`}
       >
-        <div className="relative aspect-square w-full overflow-hidden rounded-md bg-border-alpha-14">
-          {coverUrl && (
-            <CoverImage
-              src={coverUrl}
-              alt={title}
-              fill
-              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw"
-              className="object-cover transition-all duration-300 group-hover:brightness-[1.15]"
-            />
-          )}
+        <div className="relative w-full">
+          <span className="spoplayer-vinyl-peek" aria-hidden="true" />
+          <div className="spoplayer-media-cover relative z-[1] aspect-square w-full overflow-hidden rounded-md bg-border-alpha-14">
+            {coverUrl && (
+              <CoverImage
+                src={coverUrl}
+                alt={title}
+                fill
+                sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw"
+                className="object-cover transition-all duration-300 group-hover:brightness-[1.15]"
+              />
+            )}
+            <span className="spoplayer-card-play-badge" aria-hidden="true">
+              <PlayFill size={16} />
+            </span>
+          </div>
         </div>
         <div className="flex flex-col">
           <span className="truncate text-[14px] font-[500] text-text-primary">

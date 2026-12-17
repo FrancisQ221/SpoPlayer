@@ -36,6 +36,9 @@ export interface SongCardWithMenuProps {
   showReorderHandle?: boolean;
   onGrabStart?: (e: React.PointerEvent<HTMLDivElement>) => void;
   highlight?: string;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (e: React.MouseEvent) => void;
 }
 
 function SongCardWithMenu({
@@ -65,6 +68,9 @@ function SongCardWithMenu({
   showReorderHandle,
   onGrabStart,
   highlight,
+  selectable,
+  selected,
+  onToggleSelect,
 }: SongCardWithMenuProps) {
   const resolvedDurationMs = useMemo(() => {
     if (durationMs !== undefined) return durationMs;
@@ -187,6 +193,21 @@ function SongCardWithMenu({
       icon={icon}
       showReorderHandle={showReorderHandle}
       onGrabStart={onGrabStart}
+      selectable={selectable}
+      selected={selected}
+      onToggleSelect={onToggleSelect}
+      trackDragData={
+        id && (!searchType || searchType === "track")
+          ? {
+              id,
+              title,
+              artists,
+              coverUrl,
+              durationMs: resolvedDurationMs,
+              explicit,
+            }
+          : undefined
+      }
     />
   );
 }

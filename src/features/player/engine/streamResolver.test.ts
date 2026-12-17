@@ -70,7 +70,10 @@ describe("resolvePlaybackStream for ids of unknown sources", () => {
 
     const stream = await resolvePlaybackStream(track("local-file-1"));
 
-    expect(mocks.resolveDirectAudioStream).toHaveBeenCalledWith("4NRXx6U8ABQ", { signal: undefined });
+    expect(mocks.resolveDirectAudioStream).toHaveBeenCalledWith(
+      "4NRXx6U8ABQ",
+      expect.objectContaining({ signal: undefined }),
+    );
     expect(stream).toMatchObject({ url: directStream.url });
   });
 

@@ -1,5 +1,7 @@
 import { useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import CoverFlow3D, { type CoverFlowItem } from "@/shared/ui/CoverFlow3D";
+import { useCustomizationStore } from "@/features/settings/store/customizationStore";
 import AlbumCard from "@/features/collection/ui/AlbumCard";
 import PlaylistCard from "./PlaylistCard";
 import CoverImage from "@/features/covers/ui/CoverImage";
@@ -346,6 +348,7 @@ interface LibraryGridProps {
   sentinelRef: (node: HTMLDivElement | null) => void;
   prependNode?: React.ReactNode;
   prependNodes?: React.ReactNode[];
+  likedCount?: number;
 }
 
 export default function LibraryGrid({
@@ -358,6 +361,7 @@ export default function LibraryGrid({
   sentinelRef,
   prependNode,
   prependNodes,
+  likedCount,
 }: LibraryGridProps) {
   const prepends = useMemo(() => {
     if (prependNodes && prependNodes.length > 0) return prependNodes;
@@ -365,12 +369,69 @@ export default function LibraryGrid({
     return [];
   }, [prependNode, prependNodes]);
 
+  const coverFlowItems = useMemo<CoverFlowItem[]>(() => {
+    const mapped: CoverFlowItem[] = items.map((item) => ({
+      id: item.id,
+      title: item.title,
+      subtitle: item.subtitle,
+      imageUrl: item.imageUrl,
+      coverUrls: item.coverUrls,
+      kind: item.kind,
+      href: item.href,
+      trackCount: item.trackCount,
+      isOwned: item.isOwned,
+      badgeLabel:
+        item.kind === "album"
+          ? "Álbum"
+          : item.kind === "artist"
+            ? "Artista"
+            : "Playlist",
+    }));
+
+    if (activeTab === "playlists" && !hasSearchQuery && likedCount !== undefined) {
+      return [
+        {
+          id: "__likes__",
+          title: "Tus Me Gusta",
+          subtitle: "Colección personal",
+          imageUrl: "",
+          kind: "likes",
+          href: "/library/playlist?id=likes",
+          trackCount: likedCount,
+          badgeLabel: "Favoritos",
+        },
+        ...mapped,
+      ];
+    }
+
+    return mapped;
+  }, [items, activeTab, hasSearchQuery, likedCount]);
+
   if (items.length === 0 && prepends.length === 0) {
     return (
       <EmptyLibraryState
         activeTab={activeTab}
         hasSearchQuery={hasSearchQuery}
       />
+    );
+  }
+
+  if (viewMode === "coverflow") {
+    return (
+      <div className="pb-[28px] space-y-4">
+        <CoverFlow3D
+          items={coverFlowItems}
+          title="Estantería 3D · Cover Flow"
+          subtitle="Desliza o usa las flechas · Toca la portada central para voltear a la contraportada"
+        />
+        {hasMore && (
+          <div ref={sentinelRef} className="h-4 w-full flex items-center justify-center">
+            {loadingMore && (
+              <span className="text-xs text-white/50">Cargando más elementos...</span>
+            )}
+          </div>
+        )}
+      </div>
     );
   }
 
@@ -399,8 +460,17 @@ export default function LibraryGrid({
     );
   }
 
+  const uiDensity = useCustomizationStore((s) => s.uiDensity);
+  const isCompactDensity = uiDensity === "compact";
+
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(165px,1fr))] gap-[24px] pb-[24px]">
+    <div
+      className={`grid pb-[24px] ${
+        isCompactDensity
+          ? "grid-cols-[repeat(auto-fill,minmax(146px,1fr))] gap-[14px]"
+          : "grid-cols-[repeat(auto-fill,minmax(165px,1fr))] gap-[24px]"
+      }`}
+    >
       {prepends.map((node, index) => (
         <div
           key={`prepend-${index}`}

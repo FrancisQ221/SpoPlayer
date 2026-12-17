@@ -48,8 +48,17 @@ export interface CachedArtistRecord {
   lastCheckedAt: number;
 }
 
+export type SpoPlayerStoreName =
+  | "tracks"
+  | "audio"
+  | "lyrics"
+  | "artists"
+  | "library_likes"
+  | "library_playlists"
+  | "library_playlist_tracks";
+
 const DB_NAME = "spoplayer_db_v1";
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 const MEM_AUDIO_LIMIT = 3;
 
@@ -61,6 +70,23 @@ class SpoPlayerDb {
   private memAudio = new Map<string, CachedAudioRecord>();
   private memLyrics = new Map<string, CachedLyricsRecord>();
   private memArtists = new Map<string, CachedArtistRecord>();
+  private memGeneric = new Map<SpoPlayerStoreName, Map<string, any>>();
+
+  private getMemStore(storeName: SpoPlayerStoreName): Map<string, any> {
+    let map = this.memGeneric.get(storeName);
+    if (!map) {
+      map = new Map<string, any>();
+      this.memGeneric.set(storeName, map);
+    }
+    return map;
+  }
+
+  private getRecordKey(storeName: SpoPlayerStoreName, record: any): string {
+    if (storeName === "library_likes" || storeName === "audio" || storeName === "lyrics") {
+      return String(record?.trackId ?? "");
+    }
+    return String(record?.id ?? "");
+  }
 
   private handleDbError(err: unknown) {
     this.dbPromise = null;
@@ -118,6 +144,22 @@ class SpoPlayerDb {
           const artistStore = db.createObjectStore("artists", { keyPath: "id" });
           artistStore.createIndex("lastCheckedAt", "lastCheckedAt", { unique: false });
         }
+
+        if (!db.objectStoreNames.contains("library_likes")) {
+          const likesStore = db.createObjectStore("library_likes", { keyPath: "trackId" });
+          likesStore.createIndex("createdAt", "createdAt", { unique: false });
+        }
+
+        if (!db.objectStoreNames.contains("library_playlists")) {
+          const plStore = db.createObjectStore("library_playlists", { keyPath: "id" });
+          plStore.createIndex("updatedAt", "updatedAt", { unique: false });
+        }
+
+        if (!db.objectStoreNames.contains("library_playlist_tracks")) {
+          const ptStore = db.createObjectStore("library_playlist_tracks", { keyPath: "id" });
+          ptStore.createIndex("playlistId", "playlistId", { unique: false });
+          ptStore.createIndex("trackId", "trackId", { unique: false });
+        }
       };
 
       request.onsuccess = () => {
@@ -152,7 +194,7 @@ class SpoPlayerDb {
 
   // executes indexeddb transaction with one auto-reconnect retry and zero unhandled rejections
   private async runTransaction<T>(
-    storeName: "tracks" | "audio" | "lyrics" | "artists",
+    storeName: SpoPlayerStoreName,
     mode: IDBTransactionMode,
     operation: (store: IDBObjectStore) => Promise<T>,
   ): Promise<T | null> {
@@ -671,11 +713,102 @@ class SpoPlayerDb {
     return total;
   }
 
-  async clearStore(storeName: "tracks" | "audio" | "lyrics" | "artists"): Promise<void> {
+  async getAllRecords<T>(storeName: SpoPlayerStoreName): Promise<T[]> {
+    const result = await this.runTransaction(storeName, "readonly", (store) => {
+      return new Promise<T[]>((resolve) => {
+        const req = store.getAll();
+        req.onsuccess = () => resolve((req.result as T[]) || []);
+        req.onerror = () => resolve([]);
+      });
+    });
+    if (result !== null) return result;
+    return Array.from(this.getMemStore(storeName).values()) as T[];
+  }
+
+  async putRecord<T>(storeName: SpoPlayerStoreName, record: T): Promise<void> {
+    const key = this.getRecordKey(storeName, record);
+    if (key) {
+      this.getMemStore(storeName).set(key, record);
+    }
+    await this.runTransaction(storeName, "readwrite", (store) => {
+      return new Promise<void>((resolve, reject) => {
+        const req = store.put(record);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    });
+  }
+
+  async putRecordsBatch<T>(storeName: SpoPlayerStoreName, records: T[]): Promise<void> {
+    if (records.length === 0) return;
+    const mem = this.getMemStore(storeName);
+    for (const record of records) {
+      const key = this.getRecordKey(storeName, record);
+      if (key) mem.set(key, record);
+    }
+    await this.runTransaction(storeName, "readwrite", (store) => {
+      return new Promise<void>((resolve, reject) => {
+        let idx = 0;
+        const putNext = () => {
+          if (idx >= records.length) {
+            resolve();
+            return;
+          }
+          const req = store.put(records[idx++]);
+          req.onsuccess = putNext;
+          req.onerror = () => reject(req.error);
+        };
+        putNext();
+      });
+    });
+  }
+
+  async deleteRecord(storeName: SpoPlayerStoreName, key: IDBValidKey): Promise<void> {
+    this.getMemStore(storeName).delete(String(key));
+    await this.runTransaction(storeName, "readwrite", (store) => {
+      return new Promise<void>((resolve, reject) => {
+        const req = store.delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    });
+  }
+
+  async deleteRecordsByIndex(
+    storeName: SpoPlayerStoreName,
+    indexName: string,
+    key: IDBValidKey,
+  ): Promise<void> {
+    const mem = this.getMemStore(storeName);
+    for (const [k, v] of mem.entries()) {
+      if (v && v[indexName] === key) {
+        mem.delete(k);
+      }
+    }
+    await this.runTransaction(storeName, "readwrite", (store) => {
+      return new Promise<void>((resolve, reject) => {
+        const index = store.index(indexName);
+        const req = index.openCursor(IDBKeyRange.only(key));
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (cursor) {
+            cursor.delete();
+            cursor.continue();
+          } else {
+            resolve();
+          }
+        };
+        req.onerror = () => reject(req.error);
+      });
+    });
+  }
+
+  async clearStore(storeName: SpoPlayerStoreName): Promise<void> {
     if (storeName === "tracks") this.memTracks.clear();
     if (storeName === "audio") this.memAudio.clear();
     if (storeName === "lyrics") this.memLyrics.clear();
     if (storeName === "artists") this.memArtists.clear();
+    this.memGeneric.get(storeName)?.clear();
 
     await this.runTransaction(storeName, "readwrite", (store) => {
       return new Promise<void>((resolve) => {
@@ -705,6 +838,9 @@ class SpoPlayerDb {
     await this.clearStore("tracks");
     await this.clearStore("lyrics");
     await this.clearStore("artists");
+    await this.clearStore("library_likes");
+    await this.clearStore("library_playlists");
+    await this.clearStore("library_playlist_tracks");
   }
 }
 

@@ -300,7 +300,7 @@ export class OverlayManager {
   private isExpanded = false;
 
   private getTargetHeight(): number {
-    return this.isExpanded ? 112 : 56;
+    return this.isExpanded ? 176 : 56;
   }
 
   private getWindowBounds(width?: number, height?: number) {
@@ -317,7 +317,7 @@ export class OverlayManager {
 
     const { workArea } = targetDisplay;
     const padding = 20;
-    const finalWidth = width ?? (this.isExpanded ? 480 : 320);
+    const finalWidth = width ?? (this.isExpanded ? 420 : 320);
     const finalHeight = height ?? this.getTargetHeight();
 
     let x: number;

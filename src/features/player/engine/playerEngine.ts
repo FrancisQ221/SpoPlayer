@@ -50,21 +50,31 @@ function shuffleArray<T>(array: T[]): T[] {
   return result;
 }
 
-function restoreOriginalRelativeOrder<T>(currentUpcoming: T[], referenceList: T[]): T[] {
+/** Minimal constraint: items must carry a string `id` or be used as their own key. */
+interface HasOptionalId {
+  id?: string;
+}
+
+function restoreOriginalRelativeOrder<T extends HasOptionalId>(
+  currentUpcoming: T[],
+  referenceList: T[],
+): T[] {
   if (referenceList.length === 0) return currentUpcoming;
-  const originalPosMap = new Map<unknown, number>();
-  referenceList.forEach((item: unknown, idx) => {
-    const key = (item as { id?: string })?.id ?? item;
+
+  const originalPosMap = new Map<string | T, number>();
+  for (let idx = 0; idx < referenceList.length; idx++) {
+    const item = referenceList[idx];
+    const key: string | T = item.id ?? item;
     if (!originalPosMap.has(key)) {
       originalPosMap.set(key, idx);
     }
-  });
+  }
 
-  return [...currentUpcoming].sort((a: unknown, b: unknown) => {
-    const keyA = (a as { id?: string })?.id ?? a;
-    const keyB = (b as { id?: string })?.id ?? b;
-    const posA = originalPosMap.has(keyA) ? originalPosMap.get(keyA)! : Number.MAX_SAFE_INTEGER;
-    const posB = originalPosMap.has(keyB) ? originalPosMap.get(keyB)! : Number.MAX_SAFE_INTEGER;
+  return [...currentUpcoming].sort((a, b) => {
+    const keyA: string | T = a.id ?? a;
+    const keyB: string | T = b.id ?? b;
+    const posA = originalPosMap.get(keyA) ?? Number.MAX_SAFE_INTEGER;
+    const posB = originalPosMap.get(keyB) ?? Number.MAX_SAFE_INTEGER;
     return posA - posB;
   });
 }
@@ -1282,10 +1292,16 @@ class PlayerEngine {
         ],
       });
 
-      const lastChecked = (cached as any).lastCheckedAt || (cached as any).timestamp || 0;
+      // Both CachedLyricsRecord (IndexedDB) and CachedLyricsItem (memory cache)
+      // carry a "time last checked" field, but under different names.
+      const lastChecked =
+        ("lastCheckedAt" in cached ? cached.lastCheckedAt : 0) ||
+        ("timestamp" in cached ? (cached as { timestamp: number }).timestamp : 0) ||
+        0;
       log("cyan", "lyrics", `cache hit for "${track.title}" (age: ${Math.round((Date.now() - lastChecked) / 1000)}s)`);
       const isStale = Date.now() - lastChecked >= SEVEN_DAYS_MS;
-      if (!isStale || (cached as any).userLocked) {
+      const isUserLocked = "userLocked" in cached && Boolean(cached.userLocked);
+      if (!isStale || isUserLocked) {
         return;
       }
 

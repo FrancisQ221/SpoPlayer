@@ -44,12 +44,21 @@ export function EntitySidebar({
         </button>
       )}
 
-      <div
-        className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-md ${
-          coverClassName || "bg-border-alpha-14"
-        } ${onBack ? "mt-[16px]" : ""}`}
-      >
-        {cover}
+      <div className={`relative w-full ${onBack ? "mt-[16px]" : ""}`}>
+        {/* Ambient blurred cover halo behind playlist/album cover */}
+        <div
+          aria-hidden="true"
+          className="spoplayer-entity-halo pointer-events-none absolute -inset-3 rounded-2xl overflow-hidden opacity-35 blur-2xl scale-105 z-0"
+        >
+          {cover}
+        </div>
+        <div
+          className={`spoplayer-entity-cover relative z-[1] flex aspect-square w-full items-center justify-center overflow-hidden rounded-md shadow-xl ${
+            coverClassName || "bg-border-alpha-14"
+          }`}
+        >
+          {cover}
+        </div>
       </div>
 
       <div

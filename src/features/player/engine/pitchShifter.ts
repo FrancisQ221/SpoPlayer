@@ -300,22 +300,27 @@ export class PitchShifterController {
       let graph = (audioObj.__spoplayer_pitch_graph || win.__spoplayer_pitch_graph) as AudioEffectsGraph | undefined;
 
       if (!isCompleteGraph(graph)) {
-        // Disconnect any legacy/stale nodes from the old graph
+        // Disconnect any legacy/stale nodes from the old graph.
+        // We deliberately cast to `Partial<AudioEffectsGraph>` here because the
+        // stored object may come from an older version of the graph schema that
+        // predates the current field set (e.g. before reverb was added).
         if (graph) {
+          const stale = graph as Partial<AudioEffectsGraph>;
           try {
-            (graph as any).sourceNode?.disconnect();
-            (graph as any).dryGain?.disconnect();
-            (graph as any).wetGain?.disconnect();
-            (graph as any).outputGain?.disconnect();
-            (graph as any).pitchDryGain?.disconnect();
-            (graph as any).pitchWetGain?.disconnect();
-            (graph as any).pitchStageOutput?.disconnect();
-            (graph as any).masterDryGain?.disconnect();
-            (graph as any).masterOutputGain?.disconnect();
-            (graph as any).reverbSendGain?.disconnect();
-            (graph as any).convolver?.disconnect();
-            (graph as any).reverbHighpass?.disconnect();
-            (graph as any).reverbWetGain?.disconnect();
+            stale.sourceNode?.disconnect();
+            stale.pitchDryGain?.disconnect();
+            stale.pitchWetGain?.disconnect();
+            stale.pitchStageOutput?.disconnect();
+            stale.masterDryGain?.disconnect();
+            stale.masterOutputGain?.disconnect();
+            stale.reverbSendGain?.disconnect();
+            stale.convolver?.disconnect();
+            stale.reverbHighpass?.disconnect();
+            stale.reverbWetGain?.disconnect();
+            // Legacy field names kept for backward compatibility with older cached graphs
+            (stale as Record<string, { disconnect?: () => void }>)["dryGain"]?.disconnect?.();
+            (stale as Record<string, { disconnect?: () => void }>)["wetGain"]?.disconnect?.();
+            (stale as Record<string, { disconnect?: () => void }>)["outputGain"]?.disconnect?.();
           } catch {}
         }
         delete audioObj.__spoplayer_pitch_graph;
@@ -441,9 +446,42 @@ export class PitchShifterController {
     }
   }
 
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly IDLE_SUSPEND_MS = 3 * 60 * 1000; // 3 minutes of inactivity before auto-suspending AudioContext
+
+  public scheduleIdleSuspension(): void {
+    this.cancelIdleSuspension();
+    this.idleTimer = setTimeout(() => {
+      if (this.context && this.context.state === "running") {
+        void this.context.suspend().catch(() => {});
+      }
+    }, this.IDLE_SUSPEND_MS);
+  }
+
+  public cancelIdleSuspension(): void {
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = null;
+    }
+  }
+
   public resumeContext(): void {
+    this.cancelIdleSuspension();
     if (this.context && this.context.state === "suspended") {
       void this.context.resume().catch(() => {});
+    }
+  }
+
+  public fadeMasterGain(targetGain: number, durationSec = 0.04): void {
+    if (!this.graph || !this.context || this.context.state !== "running") return;
+    const now = this.context.currentTime;
+    try {
+      const g = this.graph.masterOutputGain.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(Math.max(0, Math.min(1.5, targetGain)), now + durationSec);
+    } catch {
+      this.graph.masterOutputGain.gain.value = targetGain;
     }
   }
 

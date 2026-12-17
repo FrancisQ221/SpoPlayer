@@ -4,6 +4,8 @@ import {
   GridFill,
   ListCheckLine,
   ListCheckFill,
+  DiscLine,
+  DiscFill,
 } from "@mingcute/react";
 import TextInput from "@/shared/ui/TextInput";
 import type { LibraryTab, LibraryViewMode } from "../types";
@@ -97,6 +99,28 @@ export default function LibraryControls({
             <ListCheckFill size={16} />
           ) : (
             <ListCheckLine size={16} />
+          )}
+        </button>
+        <button
+          type="button"
+          data-no-tooltip="true"
+          title="Cover Flow 3D"
+          aria-label="Cover Flow 3D"
+          onClick={() => onViewModeChange("coverflow")}
+          className={`inline-flex items-center justify-center h-[28px] w-[30px] rounded-[6px] border-0 transition-colors cursor-pointer select-none active:scale-[0.95] ${
+            viewMode === "coverflow"
+              ? hasCustomBg
+                ? "apple-glass-prominent"
+                : "bg-border-alpha-14 text-text-primary"
+              : hasCustomBg
+                ? "bg-transparent text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white"
+                : "bg-transparent text-text-tertiary hover:text-text-secondary"
+          }`}
+        >
+          {viewMode === "coverflow" ? (
+            <DiscFill size={16} />
+          ) : (
+            <DiscLine size={16} />
           )}
         </button>
       </div>

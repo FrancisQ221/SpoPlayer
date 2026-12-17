@@ -215,11 +215,11 @@ export const TimelineSlider = memo(function TimelineSlider({
           <div
             className={`absolute inset-y-0 left-0 rounded-full transition-[width] ease-out ${
               isDragging ? "duration-0" : "duration-100"
-            } ${fillClassName || "bg-[var(--accent-primary,#00f59b)]"}`}
+            } ${fillClassName || "bg-[var(--accent-primary,#d4a373)]"}`}
             style={{
               width: `${percentage}%`,
               ...(fillColor ? { backgroundColor: fillColor } : {}),
-              boxShadow: isActive ? "0 0 12px var(--accent-primary, #00f59b)" : "none",
+              boxShadow: isActive ? "0 0 12px var(--accent-primary, #d4a373)" : "none",
             }}
           />
         </motion.div>
@@ -232,26 +232,29 @@ export const TimelineSlider = memo(function TimelineSlider({
               left: `${percentage}%`,
               width: size === "xs" ? 10 : 13,
               height: size === "xs" ? 10 : 13,
-              backgroundColor: fillColor || "var(--accent-primary, #00f59b)",
-              boxShadow: "0 0 14px var(--accent-primary, #00f59b), 0 2px 6px rgba(0,0,0,0.6)",
+              backgroundColor: fillColor || "var(--accent-primary, #d4a373)",
+              boxShadow: "0 0 14px var(--accent-primary, #d4a373), 0 2px 6px rgba(0,0,0,0.6)",
               transform: `translate(-50%, -50%) scale(${isActive ? (isDragging ? 1.3 : 1.15) : 0})`,
               opacity: isActive ? 1 : 0,
             }}
           />
         )}
 
-        {/* Hover timestamp tooltip */}
-        {showTooltip && isHovered && hoverRatio !== null && duration > 0 && (
-          <div
-            className="pointer-events-none absolute -top-7 rounded bg-[#0e1612]/95 border border-[var(--accent-primary,#00f59b)]/30 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-primary,#00f59b)] shadow-lg tabular-nums z-50 whitespace-nowrap transition-transform duration-75"
-            style={{
-              left: `${hoverRatio * 100}%`,
-              transform: "translateX(-50%)",
-            }}
-          >
-            {formatPlaybackTime(hoverRatio * duration)}
-          </div>
-        )}
+        {/* Hover / Scrub timestamp tooltip */}
+        {showTooltip && (isHovered || isDragging) && (isDragging ? true : hoverRatio !== null) && duration > 0 && (() => {
+          const tooltipRatio = isDragging ? progress : (hoverRatio ?? progress);
+          return (
+            <div
+              className="pointer-events-none absolute -top-7 rounded-md bg-[#111316]/95 border border-[var(--accent-primary,#d4a373)]/40 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary,#d4a373)] shadow-[0_4px_14px_rgba(0,0,0,0.55),0_0_10px_var(--theme-glow-sm,rgba(0,245,155,0.2))] tabular-nums z-50 whitespace-nowrap transition-transform duration-75"
+              style={{
+                left: `${Math.max(4, Math.min(96, tooltipRatio * 100))}%`,
+                transform: "translateX(-50%)",
+              }}
+            >
+              {formatPlaybackTime(tooltipRatio * duration)}
+            </div>
+          );
+        })()}
       </div>
 
       {showTime && (

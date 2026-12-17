@@ -31,6 +31,8 @@ export interface OverlayStatePayload {
   durationMs: number;
   volume: number;
   isLiked: boolean;
+  lyricLine?: string;
+  nextLyricLine?: string;
 }
 
 export interface OverlayAction {

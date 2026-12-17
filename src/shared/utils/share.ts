@@ -12,6 +12,14 @@ export function buildShareUrl(type: ShareEntityType, id: string): string {
     return `https://music.youtube.com/watch?v=${encodeURIComponent(id)}`;
   }
   if (type === "playlist") {
+    // Si es una playlist de usuario (UUID o pl_), compartir mediante el deeplink spoplayer://
+    if (
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ||
+      id.startsWith("pl_") ||
+      id.startsWith("pl-")
+    ) {
+      return `spoplayer://playlist?id=${encodeURIComponent(id)}`;
+    }
     return `https://music.youtube.com/playlist?list=${encodeURIComponent(id)}`;
   }
   if (type === "artist") {

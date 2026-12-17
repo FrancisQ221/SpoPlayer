@@ -2,6 +2,22 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useTheme } from "next-themes";
 import { debouncedStorage } from "@/shared/utils/storage";
+import { findWallpaperTheme } from "../data/wallpaperThemes";
+
+export type LyricsFontPreset = "auto" | "sans" | "serif" | "mono" | "display";
+export type LyricsSizePreset = "compact" | "normal" | "large";
+export type LyricsAlignPreset = "auto" | "left" | "center";
+export type UiDensityPreset = "comfortable" | "compact";
+
+export type AppLayoutPreset =
+  | "auto"
+  | "default"
+  | "nocturne-vinyl"
+  | "cosmos"
+  | "nebula"
+  | "initial-d"
+  | "neo-tokyo";
+export type DarkTonePreset = "standard" | "oled" | "slate";
 
 export interface BlockCustomization {
   opacity: number;
@@ -15,6 +31,17 @@ export interface CustomizationState {
   backgroundDim: number;
   dynamicAccent: boolean;
   wallpaperAccentColor: string | null;
+  lyricsFont: LyricsFontPreset;
+  lyricsSize: LyricsSizePreset;
+  lyricsAlign: LyricsAlignPreset;
+  lyricsBlurInactive: boolean;
+  lowPowerVisuals: boolean;
+  uiDensity: UiDensityPreset;
+  darkTone: DarkTonePreset;
+  homeShowShowcase: boolean;
+  homeShowCoverFlow: boolean;
+  homeShowGlobalSections: boolean;
+  layoutPreset: AppLayoutPreset;
   sidebar: BlockCustomization;
   contentView: BlockCustomization;
   miniplayer: BlockCustomization;
@@ -24,6 +51,17 @@ export interface CustomizationState {
   setBackgroundDim: (dim: number) => void;
   setDynamicAccent: (enabled: boolean) => void;
   setWallpaperAccentColor: (color: string | null) => void;
+  setLyricsFont: (font: LyricsFontPreset) => void;
+  setLyricsSize: (size: LyricsSizePreset) => void;
+  setLyricsAlign: (align: LyricsAlignPreset) => void;
+  setLyricsBlurInactive: (enabled: boolean) => void;
+  setLowPowerVisuals: (enabled: boolean) => void;
+  setUiDensity: (density: UiDensityPreset) => void;
+  setDarkTone: (tone: DarkTonePreset) => void;
+  setHomeShowShowcase: (visible: boolean) => void;
+  setHomeShowCoverFlow: (visible: boolean) => void;
+  setHomeShowGlobalSections: (visible: boolean) => void;
+  setLayoutPreset: (preset: AppLayoutPreset) => void;
   setBlockConfig: (
     block: "sidebar" | "contentView" | "miniplayer",
     patch: Partial<BlockCustomization>,
@@ -138,15 +176,32 @@ if (wallpaperBroadcast) {
       useCustomizationStore.setState({ dynamicAccent: e.data.enabled });
     } else if (e.data?.type === "wallpaper_accent_changed") {
       useCustomizationStore.setState({ wallpaperAccentColor: e.data.color });
+    } else if (e.data?.type === "lyrics_font_changed") {
+      useCustomizationStore.setState({ lyricsFont: e.data.font });
+    } else if (e.data?.type === "layout_preset_changed") {
+      useCustomizationStore.setState({ layoutPreset: e.data.preset });
+    } else if (e.data?.type === "appearance_prefs_changed" && e.data.patch) {
+      useCustomizationStore.setState(e.data.patch);
     } else if (e.data?.type === "request_wallpaper") {
-      const current = useCustomizationStore.getState().backgroundImage;
-      const currentDynamic = useCustomizationStore.getState().dynamicAccent;
-      const currentAccent = useCustomizationStore.getState().wallpaperAccentColor;
-      if (current) {
-        wallpaperBroadcast.postMessage({ type: "wallpaper_changed", image: current });
+      const state = useCustomizationStore.getState();
+      if (state.backgroundImage) {
+        wallpaperBroadcast.postMessage({ type: "wallpaper_changed", image: state.backgroundImage });
       }
-      wallpaperBroadcast.postMessage({ type: "dynamic_accent_changed", enabled: currentDynamic });
-      wallpaperBroadcast.postMessage({ type: "wallpaper_accent_changed", color: currentAccent });
+      wallpaperBroadcast.postMessage({ type: "dynamic_accent_changed", enabled: state.dynamicAccent });
+      wallpaperBroadcast.postMessage({ type: "wallpaper_accent_changed", color: state.wallpaperAccentColor });
+      wallpaperBroadcast.postMessage({ type: "lyrics_font_changed", font: state.lyricsFont });
+      wallpaperBroadcast.postMessage({ type: "layout_preset_changed", preset: state.layoutPreset });
+      wallpaperBroadcast.postMessage({
+        type: "appearance_prefs_changed",
+        patch: {
+          lyricsSize: state.lyricsSize,
+          lyricsAlign: state.lyricsAlign,
+          lyricsBlurInactive: state.lyricsBlurInactive,
+          lowPowerVisuals: state.lowPowerVisuals,
+          uiDensity: state.uiDensity,
+          darkTone: state.darkTone,
+        },
+      });
     }
   };
 }
@@ -159,6 +214,17 @@ export const useCustomizationStore = create<CustomizationState>()(
       backgroundDim: 0,
       dynamicAccent: true,
       wallpaperAccentColor: null,
+      lyricsFont: "auto",
+      lyricsSize: "normal",
+      lyricsAlign: "auto",
+      lyricsBlurInactive: false,
+      lowPowerVisuals: false,
+      uiDensity: "comfortable",
+      darkTone: "standard",
+      homeShowShowcase: true,
+      homeShowCoverFlow: false,
+      homeShowGlobalSections: true,
+      layoutPreset: "auto",
       sidebar: { ...DEFAULT_BLOCK_CONFIG },
       contentView: { ...DEFAULT_BLOCK_CONFIG },
       miniplayer: { ...DEFAULT_BLOCK_CONFIG },
@@ -219,6 +285,74 @@ export const useCustomizationStore = create<CustomizationState>()(
         });
       },
 
+      setLyricsFont: (lyricsFont) => {
+        set({ lyricsFont });
+        wallpaperBroadcast?.postMessage({
+          type: "lyrics_font_changed",
+          font: lyricsFont,
+        });
+      },
+
+      setLyricsSize: (lyricsSize) => {
+        set({ lyricsSize });
+        wallpaperBroadcast?.postMessage({
+          type: "appearance_prefs_changed",
+          patch: { lyricsSize },
+        });
+      },
+
+      setLyricsAlign: (lyricsAlign) => {
+        set({ lyricsAlign });
+        wallpaperBroadcast?.postMessage({
+          type: "appearance_prefs_changed",
+          patch: { lyricsAlign },
+        });
+      },
+
+      setLyricsBlurInactive: (lyricsBlurInactive) => {
+        set({ lyricsBlurInactive });
+        wallpaperBroadcast?.postMessage({
+          type: "appearance_prefs_changed",
+          patch: { lyricsBlurInactive },
+        });
+      },
+
+      setLowPowerVisuals: (lowPowerVisuals) => {
+        set({ lowPowerVisuals });
+        wallpaperBroadcast?.postMessage({
+          type: "appearance_prefs_changed",
+          patch: { lowPowerVisuals },
+        });
+      },
+
+      setUiDensity: (uiDensity) => {
+        set({ uiDensity });
+        wallpaperBroadcast?.postMessage({
+          type: "appearance_prefs_changed",
+          patch: { uiDensity },
+        });
+      },
+
+      setDarkTone: (darkTone) => {
+        set({ darkTone });
+        wallpaperBroadcast?.postMessage({
+          type: "appearance_prefs_changed",
+          patch: { darkTone },
+        });
+      },
+
+      setHomeShowShowcase: (homeShowShowcase) => set({ homeShowShowcase }),
+      setHomeShowCoverFlow: (homeShowCoverFlow) => set({ homeShowCoverFlow }),
+      setHomeShowGlobalSections: (homeShowGlobalSections) => set({ homeShowGlobalSections }),
+
+      setLayoutPreset: (layoutPreset) => {
+        set({ layoutPreset });
+        wallpaperBroadcast?.postMessage({
+          type: "layout_preset_changed",
+          preset: layoutPreset,
+        });
+      },
+
       setBlockConfig: (block, patch) => {
         set((state) => ({
           [block]: {
@@ -253,12 +387,36 @@ export const useCustomizationStore = create<CustomizationState>()(
         void savePersistedWallpaper(null);
         wallpaperBroadcast?.postMessage({ type: "wallpaper_changed", image: null });
         wallpaperBroadcast?.postMessage({ type: "wallpaper_accent_changed", color: null });
+        wallpaperBroadcast?.postMessage({ type: "lyrics_font_changed", font: "auto" });
+        wallpaperBroadcast?.postMessage({ type: "layout_preset_changed", preset: "auto" });
+        wallpaperBroadcast?.postMessage({
+          type: "appearance_prefs_changed",
+          patch: {
+            lyricsSize: "normal",
+            lyricsAlign: "auto",
+            lyricsBlurInactive: false,
+            lowPowerVisuals: false,
+            uiDensity: "comfortable",
+            darkTone: "standard",
+          },
+        });
         set({
           backgroundImage: null,
           backgroundBlur: 0,
           backgroundDim: 0,
           dynamicAccent: true,
           wallpaperAccentColor: null,
+          lyricsFont: "auto",
+          lyricsSize: "normal",
+          lyricsAlign: "auto",
+          lyricsBlurInactive: false,
+          lowPowerVisuals: false,
+          uiDensity: "comfortable",
+          darkTone: "standard",
+          homeShowShowcase: true,
+          homeShowCoverFlow: false,
+          homeShowGlobalSections: true,
+          layoutPreset: "auto",
           sidebar: { ...DEFAULT_BLOCK_CONFIG },
           contentView: { ...DEFAULT_BLOCK_CONFIG },
           miniplayer: { ...DEFAULT_BLOCK_CONFIG },
@@ -273,6 +431,17 @@ export const useCustomizationStore = create<CustomizationState>()(
         backgroundDim: state.backgroundDim,
         dynamicAccent: state.dynamicAccent,
         wallpaperAccentColor: state.wallpaperAccentColor,
+        lyricsFont: state.lyricsFont,
+        lyricsSize: state.lyricsSize,
+        lyricsAlign: state.lyricsAlign,
+        lyricsBlurInactive: state.lyricsBlurInactive,
+        lowPowerVisuals: state.lowPowerVisuals,
+        uiDensity: state.uiDensity,
+        darkTone: state.darkTone,
+        homeShowShowcase: state.homeShowShowcase,
+        homeShowCoverFlow: state.homeShowCoverFlow,
+        homeShowGlobalSections: state.homeShowGlobalSections,
+        layoutPreset: state.layoutPreset,
         sidebar: state.sidebar,
         contentView: state.contentView,
         miniplayer: state.miniplayer,
@@ -376,3 +545,41 @@ export function isGlassThemeActive(state: {
 
 export const selectIsGlassThemeActive = (state: CustomizationState): boolean =>
   isGlassThemeActive(state);
+
+export function resolveActiveLayoutId(
+  layoutPreset: AppLayoutPreset | undefined,
+  backgroundImage: string | null,
+): Exclude<AppLayoutPreset, "auto"> {
+  if (layoutPreset && layoutPreset !== "auto") {
+    return layoutPreset;
+  }
+  return (findWallpaperTheme(backgroundImage)?.id as Exclude<AppLayoutPreset, "auto">) ?? "default";
+}
+
+export function useEffectiveLayoutId(): Exclude<AppLayoutPreset, "auto"> {
+  const layoutPreset = useCustomizationStore((s) => s.layoutPreset);
+  const backgroundImage = useCustomizationStore((s) => s.backgroundImage);
+  return resolveActiveLayoutId(layoutPreset, backgroundImage);
+}
+
+export function resolveLyricsFontCss(
+  lyricsFont: LyricsFontPreset | undefined,
+  layoutId?: string,
+): string {
+  switch (lyricsFont) {
+    case "sans":
+      return `"Manrope", "Inter", ui-sans-serif, system-ui, sans-serif`;
+    case "serif":
+      return `"EB Garamond", Georgia, "Times New Roman", serif`;
+    case "mono":
+      return `"Space Mono", "Geist Mono", ui-monospace, monospace`;
+    case "display":
+      return `"Plus Jakarta Sans", "Trebuchet MS", "Manrope", system-ui, sans-serif`;
+    case "auto":
+    default:
+      if (layoutId === "nocturne-vinyl") {
+        return `"EB Garamond", Georgia, "Times New Roman", serif`;
+      }
+      return `"Manrope", "Inter", system-ui, sans-serif`;
+  }
+}

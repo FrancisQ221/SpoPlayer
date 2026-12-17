@@ -24,7 +24,8 @@ import { buildShareUrl } from "@/shared/utils/share";
 import { useExternalItems } from "@/features/library/hooks";
 import ArtistProfileModal from "./ArtistProfileModal";
 import ArtistPageSkeleton from "./ArtistPageSkeleton";
-import { useIsContentTransparent } from "@/features/settings/store/customizationStore";
+import { useIsContentTransparent, useCustomizationStore } from "@/features/settings/store/customizationStore";
+import { useCoverDominantColor } from "@/shared/lib/coverColor";
 
 interface ArtistAlbumViewModel {
   id: string;
@@ -56,10 +57,12 @@ function ArtistContent() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const hasCustomBg = useIsContentTransparent();
+  const lowPowerVisuals = useCustomizationStore((s) => s.lowPowerVisuals);
   const [searchParams] = useSearchParams();
   const id = searchParams.get("id");
 
   const { data, loading } = useArtist(id);
+  const artistHeaderGlow = useCoverDominantColor(!lowPowerVisuals && !hasCustomBg ? data?.coverUrl : null);
   const [showAllTracks, setShowAllTracks] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [imagesLoaded, setImagesLoaded] = useState(false);
@@ -255,7 +258,9 @@ function ArtistContent() {
               <div className="relative w-full min-h-[340px] md:min-h-[380px] flex flex-col justify-between overflow-hidden">
                 {data.coverUrl ? (
                   <div
-                    className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
+                    className={`absolute inset-0 z-0 overflow-hidden pointer-events-none transition-transform duration-300 ${
+                      isScrolled ? "scale-[1.03] opacity-75" : "scale-100 opacity-100"
+                    }`}
                     style={{
                       maskImage:
                         "linear-gradient(to bottom, black 0%, black 35%, transparent 100%)",
@@ -263,6 +268,15 @@ function ArtistContent() {
                         "linear-gradient(to bottom, black 0%, black 35%, transparent 100%)",
                     }}
                   >
+                    {artistHeaderGlow && !lowPowerVisuals && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 z-10 pointer-events-none"
+                        style={{
+                          background: `radial-gradient(ellipse 80% 70% at 25% 15%, ${artistHeaderGlow}40, transparent 72%)`,
+                        }}
+                      />
+                    )}
                     <CoverImage
                       src={data.coverUrl}
                       alt={data.title}

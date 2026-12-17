@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, memo, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { usePlayerState, playerEngine } from "@/features/player";
+import { usePlayerState, usePlayerStore, playerEngine } from "@/features/player";
 import SongCardWithMenu from "@/features/player/ui/SongCardWithMenu";
 import { useLyricsStore, type WordData, useLyricsAnimator } from "@/features/lyrics";
 import { useTranslation } from "@/languages";
-import { useToast, ReorderDropPlaceholder, FloatingDragCard } from "@/shared/ui";
+import { useToast, ReorderDropPlaceholder, FloatingDragCard, ToggleSwitch } from "@/shared/ui";
 import { useListReorder } from "@/shared/hooks";
 import { FiMusic } from "react-icons/fi";
 import { ArrowLeftLine } from "@mingcute/react";
@@ -197,6 +197,8 @@ export interface RightDrawerProps {
 
 function RightDrawer({ activeTab, onTabChange, onClose }: RightDrawerProps) {
   const player = usePlayerState();
+  const autoplaySimilar = usePlayerStore((s) => s.autoplaySimilar);
+  const setAutoplaySimilar = usePlayerStore((s) => s.setAutoplaySimilar);
   const { t } = useTranslation();
   const { toast } = useToast();
   const hasCustomBg = useIsContentTransparent();
@@ -816,92 +818,122 @@ function RightDrawer({ activeTab, onTabChange, onClose }: RightDrawerProps) {
 
       <div className="flex-1 overflow-hidden relative z-10">
         {activeTab === "queue" && (
-          <div
-            ref={queueScrollCallbackRef}
-            className="absolute inset-0 overflow-y-auto px-[10px] pt-[6px] pb-[16px]"
-            style={
-              isQueueScrolled
-                ? {
-                    maskImage:
-                      "linear-gradient(to bottom, transparent 0px, black 18px, black 100%)",
-                    WebkitMaskImage:
-                      "linear-gradient(to bottom, transparent 0px, black 18px, black 100%)",
-                    transition:
-                      "mask-image 200ms ease, -webkit-mask-image 200ms ease",
-                  }
-                : undefined
-            }
-            onScroll={(e) => {
-
-              const target = e.currentTarget;
-              const next = target.scrollTop > 2;
-              setIsQueueScrolled((prev) => (prev === next ? prev : next));
-              if (
-                target.scrollHeight - target.scrollTop <=
-                target.clientHeight * 1.5
-              ) {
-                setQueueLimit((prev) =>
-                  Math.min(prev + 50, player.queue.length),
-                );
+          <div className="absolute inset-0 flex flex-col">
+            <div
+              ref={queueScrollCallbackRef}
+              className="relative flex-1 overflow-y-auto px-[10px] pt-[6px] pb-[16px]"
+              style={
+                isQueueScrolled
+                  ? {
+                      maskImage:
+                        "linear-gradient(to bottom, transparent 0px, black 18px, black 100%)",
+                      WebkitMaskImage:
+                        "linear-gradient(to bottom, transparent 0px, black 18px, black 100%)",
+                      transition:
+                        "mask-image 200ms ease, -webkit-mask-image 200ms ease",
+                    }
+                  : undefined
               }
-            }}
-          >
-            {player.queue.length > 0 && (() => {
-              const remaining = player.queue.slice(
-                player.currentIndex >= 0 ? player.currentIndex : 0,
-              );
-              const totalMs = remaining.reduce(
-                (acc, t) => acc + (t.durationMs || 0),
-                0,
-              );
-              const totalSec = Math.floor(totalMs / 1000);
-              const hours = Math.floor(totalSec / 3600);
-              const mins = Math.floor((totalSec % 3600) / 60);
-              const durationStr =
-                hours > 0 ? `${hours} h ${mins} min` : `${mins} min`;
-              const finishMs = Date.now() + totalMs;
-              const finishDate = new Date(finishMs);
-              const finishStr = finishDate.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              });
+              onScroll={(e) => {
+                const target = e.currentTarget;
+                const next = target.scrollTop > 2;
+                setIsQueueScrolled((prev) => (prev === next ? prev : next));
+                if (
+                  target.scrollHeight - target.scrollTop <=
+                  target.clientHeight * 1.5
+                ) {
+                  setQueueLimit((prev) =>
+                    Math.min(prev + 50, player.queue.length),
+                  );
+                }
+              }}
+            >
+              {player.queue.length > 0 && (() => {
+                const remaining = player.queue.slice(
+                  player.currentIndex >= 0 ? player.currentIndex : 0,
+                );
+                const totalMs = remaining.reduce(
+                  (acc, t) => acc + (t.durationMs || 0),
+                  0,
+                );
+                const totalSec = Math.floor(totalMs / 1000);
+                const hours = Math.floor(totalSec / 3600);
+                const mins = Math.floor((totalSec % 3600) / 60);
+                const durationStr =
+                  hours > 0 ? `${hours} h ${mins} min` : `${mins} min`;
+                const finishMs = Date.now() + totalMs;
+                const finishDate = new Date(finishMs);
+                const finishStr = finishDate.toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
 
-              return (
-                <div
-                  className="px-[10px] py-[6px] mb-[6px] flex items-center justify-between text-[11px] font-[500] text-text-tertiary select-none border-b border-border-subtle/30"
-                  style={{ fontFamily: "var(--font-inter), sans-serif" }}
-                >
-                  <div className="flex items-center gap-[6px]">
+                return (
+                  <div
+                    className="px-[10px] py-[6px] mb-[6px] flex items-center justify-between text-[11px] font-[500] text-text-tertiary select-none border-b border-border-subtle/30"
+                    style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                  >
+                    <div className="flex items-center gap-[6px]">
+                      <span>
+                        {remaining.length}{" "}
+                        {remaining.length === 1
+                          ? t("player.song") || "canción"
+                          : t("player.songs") || "canciones"}
+                      </span>
+                      <span>·</span>
+                      <span>{durationStr}</span>
+                    </div>
                     <span>
-                      {remaining.length}{" "}
-                      {remaining.length === 1
-                        ? t("player.song") || "canción"
-                        : t("player.songs") || "canciones"}
+                      {t("player.finishes_at") || "Termina a las"} {finishStr}
                     </span>
-                    <span>·</span>
-                    <span>{durationStr}</span>
                   </div>
-                  <span>
-                    {t("player.finishes_at") || "Termina a las"} {finishStr}
-                  </span>
-                </div>
-              );
-            })()}
+                );
+              })()}
 
-            {player.queue.length > 0 ? (
-              <QueueList
-                queue={player.queue}
-                queueLimit={queueLimit}
-                currentIndex={player.currentIndex}
-                playbackContext={player.playbackContext}
-                playbackContextCover={player.playbackContextCover}
-                scrollContainerRef={queueScrollRef}
-              />
-            ) : (
-              <div className="h-full flex items-center justify-center text-text-tertiary text-[14px]">
-                {t("player.queue_empty")}
+              {player.queue.length > 0 ? (
+                <QueueList
+                  queue={player.queue}
+                  queueLimit={queueLimit}
+                  currentIndex={player.currentIndex}
+                  playbackContext={player.playbackContext}
+                  playbackContextCover={player.playbackContextCover}
+                  scrollContainerRef={queueScrollRef}
+                />
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center gap-3 px-6 text-center select-none">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--accent-primary,#00f59b)]/10 border border-[var(--accent-primary,#00f59b)]/25 flex items-center justify-center text-[var(--accent-primary,#00f59b)]">
+                    <FiMusic size={22} />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[14px] font-medium text-text-primary">{t("player.queue_empty")}</span>
+                    <span className="text-[12px] text-text-tertiary">Reproduce una pista o playlist para verla aquí.</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer toggle directo de Auto-Radio continua */}
+            <div className="shrink-0 px-3.5 py-2.5 border-t border-white/[0.08] bg-black/20 flex items-center justify-between gap-2 select-none">
+              <div className="min-w-0">
+                <div className="text-[12px] font-semibold text-text-primary truncate">
+                  Auto-Radio continua
+                </div>
+                <div className="text-[10.5px] text-text-tertiary truncate">
+                  Añadir similares al terminar la cola
+                </div>
               </div>
-            )}
+              <ToggleSwitch
+                checked={autoplaySimilar}
+                ariaLabel="Alternar Auto-Radio continua"
+                onChange={(next) => {
+                  setAutoplaySimilar(next);
+                  toast(
+                    next ? "Auto-Radio continua activada" : "Auto-Radio continua desactivada",
+                    "info",
+                  );
+                }}
+              />
+            </div>
           </div>
         )}
 

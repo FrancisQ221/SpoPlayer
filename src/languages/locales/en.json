@@ -384,6 +384,9 @@
   },
   "player": {
     "repeat_off": "Repeat: off",
+    "zen_mode": "Zen Mode",
+    "cinematic_lyrics": "Cinematic Lyrics",
+    "standard_lyrics": "Standard Lyrics",
     "repeat_all": "Repeat: all",
     "repeat_one": "Repeat: track",
     "nothing_playing": "Nothing playing",

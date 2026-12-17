@@ -34,13 +34,21 @@ export function useLocalFileDrop() {
       const files = e.dataTransfer?.files;
       if (!files || files.length === 0) return;
 
-      const electron = (window as any).spoplayer;
+      const electron = window.spoplayerElectron || (window as any).spoplayer;
       if (!electron?.parseLocalAudioFile) return;
 
       const audioFiles: string[] = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const filePath = (file as any).path || "";
+        let filePath = "";
+        try {
+          if (electron?.getPathForFile) {
+            filePath = electron.getPathForFile(file) || "";
+          }
+        } catch {}
+        if (!filePath) {
+          filePath = (file as any).path || "";
+        }
         const lower = filePath.toLowerCase();
         if (AUDIO_EXTS.some((ext) => lower.endsWith(ext))) {
           audioFiles.push(filePath);

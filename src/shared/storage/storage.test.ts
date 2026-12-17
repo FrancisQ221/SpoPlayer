@@ -263,4 +263,28 @@ describe("spoplayerDb storage layer", () => {
     await audioCache.setLimitBytes(5 * 1024 * 1024 * 1024);
     expect(audioCache.getLimitBytes()).toBe(5 * 1024 * 1024 * 1024);
   });
+
+  it("stores and deletes library playlists and likes in dedicated IndexedDB stores", async () => {
+    await spoplayerDb.putRecord("library_playlists", {
+      id: "11111111-1111-4111-8111-111111111111",
+      title: "Midnight Vinyl",
+      createdAt: "2026-12-06T00:00:00.000Z",
+      updatedAt: "2026-12-06T00:00:00.000Z",
+    });
+    await spoplayerDb.putRecord("library_likes", {
+      trackId: "track_idb_1",
+      trackData: { id: "track_idb_1", title: "Night Drive", artists: [{ id: "a1", name: "Kavinsky" }], durationMs: 240000 },
+      createdAt: "2026-12-06T00:00:00.000Z",
+    });
+
+    const playlists = await spoplayerDb.getAllRecords<{ id: string; title: string }>("library_playlists");
+    const likes = await spoplayerDb.getAllRecords<{ trackId: string }>("library_likes");
+
+    expect(playlists.some((p) => p.title === "Midnight Vinyl")).toBe(true);
+    expect(likes.some((l) => l.trackId === "track_idb_1")).toBe(true);
+
+    await spoplayerDb.deleteRecord("library_likes", "track_idb_1");
+    const likesAfter = await spoplayerDb.getAllRecords<{ trackId: string }>("library_likes");
+    expect(likesAfter.some((l) => l.trackId === "track_idb_1")).toBe(false);
+  });
 });

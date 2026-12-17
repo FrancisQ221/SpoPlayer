@@ -12,9 +12,13 @@ import { playerEngine } from "../engine/playerEngine";
 import {
   useLyricsStore,
   LyricsProviderIsland,
-  braccatoThemeCss,
+  getBraccatoThemeCss,
   hasSyncedLyricsSources,
 } from "@/features/lyrics";
+import {
+  useCustomizationStore,
+  useEffectiveLayoutId,
+} from "@/features/settings/store/customizationStore";
 import { AnimatePresence, motion } from "framer-motion";
 import { PlayerUiElements } from "./PlayerUiElements";
 import { DownLine, WaveLine, SparklesLine, TextLine } from "@mingcute/react";
@@ -38,7 +42,13 @@ interface BraccatoLyricsViewProps {
 
 function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
   const player = usePlayerState();
+  const lyricsFont = useCustomizationStore((s) => s.lyricsFont);
+  const lyricsSize = useCustomizationStore((s) => s.lyricsSize);
+  const lyricsAlign = useCustomizationStore((s) => s.lyricsAlign);
+  const themeId = useEffectiveLayoutId();
   const elementRef = useRef<any>(null);
+  const themeIdRef = useRef(themeId);
+  themeIdRef.current = themeId;
   const latestLyricsRef = useRef(lyrics);
   const freeScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastWheelTimeRef = useRef(0);
@@ -136,7 +146,7 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
   const setElement = useCallback((el: any) => {
     elementRef.current = el;
     if (!el) return;
-    el.theme = braccatoThemeCss;
+    el.theme = getBraccatoThemeCss(themeIdRef.current);
     el.lyrics = latestLyricsRef.current;
     el.source = "#spoplayer-audio";
 
@@ -247,6 +257,13 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
   }, [lyrics]);
 
   useEffect(() => {
+    const element = elementRef.current;
+    if (element) {
+      element.theme = getBraccatoThemeCss(themeId, lyricsFont, lyricsSize, lyricsAlign);
+    }
+  }, [themeId, lyricsFont, lyricsSize, lyricsAlign]);
+
+  useEffect(() => {
     if (
       (player.status === "playing" || player.status === "paused") &&
       waitingForAudioAfterClickRef.current
@@ -335,6 +352,12 @@ export function FullscreenPlayer({
   const player = usePlayerState();
   const coverUrl = player.currentTrack?.coverUrl;
   const kawarpSrc = useCoverSrc(coverUrl);
+  const backgroundImage = useCustomizationStore((s) => s.backgroundImage);
+  const layoutPreset = useCustomizationStore((s) => s.layoutPreset);
+  const lowPowerVisuals = useCustomizationStore((s) => s.lowPowerVisuals);
+  const isLightweightDefault =
+    lowPowerVisuals ||
+    (!backgroundImage && (layoutPreset === "auto" || layoutPreset === "default"));
 
   useEffect(() => {
     if (!player.currentTrack) {
@@ -390,28 +413,35 @@ export function FullscreenPlayer({
     plainLyrics === "[INSTRUMENTAL]";
 
   return (
-    <div
+    <motion.div
       data-theme="dark"
-      className="dark relative h-full w-full overflow-hidden bg-black text-white"
+      initial={lowPowerVisuals ? { opacity: 0.9 } : { opacity: 0, scale: 0.985 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: lowPowerVisuals ? 0.12 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+      className="dark relative h-full w-full overflow-hidden bg-[#0b0e10] text-white"
     >
       <div className="absolute inset-0 overflow-hidden">
         <div
           aria-hidden="true"
           className="absolute inset-0"
-          style={{ backgroundColor: "var(--color-bg-primary)" }}
+          style={{
+            background: isLightweightDefault
+              ? "radial-gradient(circle at 24% 22%, rgba(0, 245, 155, 0.08), transparent 55%), #0b0e10"
+              : "var(--color-bg-primary)",
+          }}
         />
-        {kawarpSrc && !kawarpShown && (
+        {!isLightweightDefault && kawarpSrc && !kawarpShown && (
           <div
             className="absolute inset-0 bg-cover bg-center filter blur-3xl scale-110 opacity-70 pointer-events-none"
             style={{ backgroundImage: `url(${kawarpSrc})` }}
           />
         )}
-        {effectsReady ? (
+        {!isLightweightDefault && effectsReady ? (
           <KawarpWrapper src={kawarpSrc} onLoad={onKawarpLoad} onError={onError} />
         ) : null}
       </div>
 
-      <div className="absolute inset-0 z-[1] bg-black/40" />
+      {!isLightweightDefault && <div className="absolute inset-0 z-[1] bg-black/40" />}
 
       <div className="absolute inset-0 z-10 flex">
         <div className="flex-1 flex flex-col items-center justify-center gap-5">
@@ -419,15 +449,15 @@ export function FullscreenPlayer({
         </div>
 
         <div className="flex-1 h-full min-h-0 pl-2 pr-6 flex flex-col relative">
-          {/* Top Bar: Lyrics Provider, Sync Adjuster, View Mode & Zen Visualizer */}
-          {/* pr-[140px] provides a generous safe margin so controls are NEVER under or obscured by the window control buttons */}
-          <div className="w-full pt-3 pb-2 pl-1 pr-[140px] flex items-center justify-between gap-3 shrink-0 z-30 pointer-events-auto">
+          {/* Top Bar: Lyrics Provider, Sync Adjuster & View Mode */}
+          {/* pr-[84px] keeps the lyrics mode button comfortably clear of the compact window control buttons */}
+          <div className="w-full pt-3 pb-2 pl-1 pr-[84px] flex items-center justify-between gap-3 shrink-0 z-30 pointer-events-auto">
             {/* Left: Selección de proveedor y Ajuste de desfase */}
             <div className="flex items-center gap-2 min-w-0">
               {showProviderIsland ? <LyricsProviderIsland /> : <div />}
             </div>
 
-            {/* Right: Modo de letra y Visualizador Zen */}
+            {/* Right: Modo de letra */}
             <div className="flex items-center gap-2 shrink-0">
               {hasLyrics && (
                 <button
@@ -453,16 +483,6 @@ export function FullscreenPlayer({
                   )}
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={openZenVisualizer}
-                className="flex items-center gap-1.5 h-[32px] px-3 rounded-lg text-xs font-medium bg-black/50 hover:bg-black/70 backdrop-blur-xl border border-white/10 text-white/85 hover:text-[var(--accent-primary,#00f59b)] hover:border-[var(--accent-primary,#00f59b)]/30 transition-all cursor-pointer select-none active:scale-95"
-                title={t("settings.shortcuts.toggle_zen_mode_desc") || "Abrir Visualizador Zen Reactivo a pantalla completa (V)"}
-              >
-                <WaveLine size={14} className="text-[var(--accent-primary,#00f59b)] shrink-0" />
-                <span>{t("player.zen_mode") || "Modo Zen"}</span>
-              </button>
             </div>
           </div>
 
@@ -532,7 +552,7 @@ export function FullscreenPlayer({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="absolute inset-0 overflow-y-auto py-8 px-6"
+                className="absolute inset-0 overflow-y-auto no-scrollbar py-8 px-6"
               >
                 {lyricsError ? (
                   <div className="flex items-center justify-center h-full text-text-tertiary text-[15px]">
@@ -580,7 +600,7 @@ export function FullscreenPlayer({
           <span>{t("player.zen_mode") || "Modo Zen"}</span>
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

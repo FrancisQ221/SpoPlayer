@@ -50,4 +50,9 @@ export {
   useWindowAnimationStore,
   type WindowAnimationPhase,
 } from "./WindowAnimationContainer";
+export {
+  BatchActionBar,
+  useTrackSelection,
+  type BatchActionBarProps,
+} from "./BatchActionBar";
 

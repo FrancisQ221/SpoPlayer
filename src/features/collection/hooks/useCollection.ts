@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, mediaUrl, toClientTrack } from "@/shared/api";
 import { queryCache } from "@/shared/cache/queryCache";
+import { getCachedDailyMixCollection } from "@/features/home/hooks/useDailyMixes";
 import type { Track } from "@/shared/types";
 // Helper inline: extrae los artistas principales de un Daily Mix
 function getDailyMixArtists(
@@ -74,6 +75,13 @@ export function useCollection(type: string | null, id: string | null) {
             id.startsWith("mix-");
 
           if (type === "playlist" && isDailyMix) {
+            const cachedMix =
+              getCachedDailyMixCollection(decodedId) ||
+              getCachedDailyMixCollection(id);
+            if (cachedMix) {
+              return cachedMix;
+            }
+
             const mixesRes = await api.getDailyMixes();
             const found = mixesRes.items?.find((m) => m.id === id || m.id === decodedId);
             if (found) {
@@ -101,8 +109,14 @@ export function useCollection(type: string | null, id: string | null) {
               : await api.getAlbum(id);
 
           if ((collection as any).playlist && Array.isArray((collection as any).items)) {
-            const userPlaylist = (collection as any).playlist;
-            const userItems = (collection as any).items as any[];
+            // The API may return a user-playlist shape `{ playlist, items[] }` for
+            // some endpoints — this is a known alternative response structure that
+            // doesn't match the catalog `CatalogPlaylistDetails` contract.
+            type UserPlaylistResponse = {
+              playlist: { title: string; description?: string; owner?: { displayName?: string; username?: string } };
+              items: Array<{ track: Parameters<typeof toClientTrack>[0] }>;
+            };
+            const { playlist: userPlaylist, items: userItems } = collection as unknown as UserPlaylistResponse;
             const covers = userItems
               .map((i) => (i.track?.cover ? mediaUrl(i.track.cover.url) : ""))
               .filter(Boolean)
@@ -146,7 +160,8 @@ export function useCollection(type: string | null, id: string | null) {
             title: collection.title,
             author: collection.type === "playlist" ? collection.author : undefined,
             artists: collection.type === "album" ? collection.artists : undefined,
-            description: (collection as any).description,
+            // `description` only exists on CatalogPlaylistDetails, not AlbumDetails.
+            description: collection.type === "playlist" ? collection.description : undefined,
             year: collection.year,
             coverUrl: collectionCoverUrl,
             tracks,

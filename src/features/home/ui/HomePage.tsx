@@ -2,7 +2,11 @@ import { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PopularTracksSection from "./PopularTracksSection";
 import DailyMixesSection from "./DailyMixesSection";
+import ThemedHomeShowcase from "./ThemedHomeShowcase";
 import HomePageSkeleton from "./HomePageSkeleton";
+import CoverFlow3D, { type CoverFlowItem } from "@/shared/ui/CoverFlow3D";
+import type { PopularItem } from "../hooks/usePopularTracks";
+import type { DailyMix } from "../hooks/useDailyMixes";
 import {
   usePopular,
   usePopularTracksOnly,
@@ -11,11 +15,15 @@ import {
 import { useRecentlyPlayed } from "../hooks/useRecentlyPlayed";
 import { useDailyMixes } from "../hooks/useDailyMixes";
 import { useLikedTracks } from "@/features/library/hooks/useLikedTracks";
-import { playerEngine } from "@/features/player";
+import { playerEngine, usePlayerStore } from "@/features/player";
+import { useCoverDominantColor } from "@/shared/lib/coverColor";
 import SongCard from "@/features/player/ui/SongCard";
 import SongCardWithMenu from "@/features/player/ui/SongCardWithMenu";
 import { useTranslation } from "@/languages";
-import { useIsContentTransparent } from "@/features/settings/store/customizationStore";
+import {
+  useIsContentTransparent,
+  useCustomizationStore,
+} from "@/features/settings/store/customizationStore";
 import {
   FireFill,
   TrophyFill,
@@ -26,17 +34,83 @@ import {
   FlashCircleFill,
 } from "@mingcute/react";
 
+function buildHomeCoverFlowItems(
+  dailyMixes: DailyMix[] | undefined,
+  popularAlbums: PopularItem[] | undefined,
+  popularPlaylists: PopularItem[] | undefined,
+): CoverFlowItem[] {
+  const list: CoverFlowItem[] = [];
+
+  for (const mix of dailyMixes ?? []) {
+    list.push({
+      id: mix.id,
+      title: mix.title,
+      subtitle: mix.description || mix.clusterArtists.slice(0, 3).join(", "),
+      imageUrl: mix.coverUrl || mix.tracks[0]?.coverUrl || "",
+      kind: "mix",
+      trackCount: mix.trackCount || mix.tracks.length,
+      preloadedTracks: mix.tracks,
+      badgeLabel: "Daily Mix",
+    });
+  }
+
+  for (const entry of popularAlbums ?? []) {
+    if (entry.type !== "album") continue;
+    list.push({
+      id: entry.item.id,
+      title: entry.item.title,
+      subtitle: entry.item.artist,
+      imageUrl: entry.item.coverUrl || "",
+      kind: "album",
+      href: `/collection?type=album&id=${encodeURIComponent(entry.item.id)}`,
+      trackCount: entry.item.totalTracks,
+      badgeLabel: "Álbum",
+    });
+  }
+
+  for (const entry of popularPlaylists ?? []) {
+    if (entry.type !== "playlist") continue;
+    list.push({
+      id: entry.item.id,
+      title: entry.item.title,
+      subtitle: entry.item.owner || "Playlist",
+      imageUrl: entry.item.coverUrl || "",
+      kind: "playlist",
+      href: `/collection?type=playlist&id=${encodeURIComponent(entry.item.id)}`,
+      trackCount: entry.item.totalTracks,
+      badgeLabel: "Playlist",
+    });
+  }
+
+  return list;
+}
+
 export default function HomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const hasCustomBg = useIsContentTransparent();
+  const lowPowerVisuals = useCustomizationStore((s) => s.lowPowerVisuals);
+  const uiDensity = useCustomizationStore((s) => s.uiDensity);
+  const homeShowShowcase = useCustomizationStore((s) => s.homeShowShowcase);
+  const homeShowCoverFlow = useCustomizationStore((s) => s.homeShowCoverFlow);
+  const setHomeShowCoverFlow = useCustomizationStore((s) => s.setHomeShowCoverFlow);
+  const homeShowGlobalSections = useCustomizationStore((s) => s.homeShowGlobalSections);
+  const currentTrackCover = usePlayerStore((s) => s.currentTrack?.coverUrl ?? null);
+  const dynamicHomeGlow = useCoverDominantColor(
+    !lowPowerVisuals && !hasCustomBg ? currentTrackCover : null,
+  );
   const { data: likedData, isLoading: likedLoading } = useLikedTracks();
 
   const { data: popularItems, isLoading: popularLoading } = usePopular(100);
   const { data: popularTracksOnly, isLoading: tracksLoading } = usePopularTracksOnly(20);
   const { data: popularTracksAllTime, isLoading: allTimeLoading } = usePopularTracksAllTime(20);
   const { data: recentlyPlayed, isLoading: recentLoading } = useRecentlyPlayed(20);
-  const { data: dailyMixes } = useDailyMixes();
+  const {
+    data: dailyMixes,
+    isLoading: dailyMixesLoading,
+    isRefreshing: dailyMixesRefreshing,
+    refresh: refreshDailyMixes,
+  } = useDailyMixes();
 
   const popularAlbums = popularItems?.filter((it) => it.type === "album") ?? [];
   const popularPlaylists = popularItems?.filter((it) => it.type === "playlist") ?? [];
@@ -90,20 +164,43 @@ export default function HomePage() {
         style={{ marginBottom: "-32px" }}
         aria-hidden="true"
       />
-      {!hasCustomBg && (
+      {!lowPowerVisuals && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -top-8 -left-8 w-[380px] h-[200px] bg-gradient-to-br ${glowClass} blur-3xl opacity-60`}
+          className={`pointer-events-none absolute -top-10 left-0 right-0 h-[280px] transition-all duration-700 ${
+            dynamicHomeGlow || hasCustomBg ? "" : `bg-gradient-to-b ${glowClass}`
+          }`}
+          style={{
+            opacity: hasCustomBg ? 0.24 : dynamicHomeGlow ? 0.22 : 0.65,
+            background: dynamicHomeGlow
+              ? `radial-gradient(ellipse 68% 90% at 24% 0%, ${dynamicHomeGlow}, transparent 72%)`
+              : hasCustomBg
+                ? "radial-gradient(ellipse 60% 85% at 18% 0%, var(--accent-primary, #00f59b), transparent 72%)"
+                : undefined,
+          }}
         />
       )}
 
       <div className="relative z-1 grid grid-cols-1 items-start w-full">
         {/* Real Content Layer */}
         {isReady && (
-          <div className="col-start-1 row-start-1 w-full pb-[24px]">
+          <div
+            className="col-start-1 row-start-1 w-full"
+            style={{ paddingBottom: "var(--miniplayer-clearance, 24px)" }}
+          >
+            {/* Theme-specific unique layout showcase */}
+            {homeShowShowcase && (
+              <ThemedHomeShowcase
+                dailyMixes={dailyMixes}
+                quickRecentItems={quickRecentItems}
+                popularTracks={popularTracksOnly ?? []}
+                likedCount={likedData.total}
+              />
+            )}
+
             {hasEnoughQuickData && (
               <div className="flex flex-col">
-                <div className="mt-[20px] px-8 flex items-center justify-between">
+                <div className={`${uiDensity === "compact" ? "mt-[14px]" : "mt-[20px]"} px-8 flex items-center justify-between`}>
                   <div className="flex items-center gap-2.5">
                     <div className="flex items-center shrink-0">
                       <FlashCircleFill className="w-5 h-5 text-amber-400" />
@@ -117,10 +214,10 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="px-8 mt-[12px] relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div className={`px-8 ${uiDensity === "compact" ? "mt-[8px] gap-1.5" : "mt-[12px] gap-2"} relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`}>
                   <SongCard
                     title={t("library.liked_songs") || "Canciones que te gustan"}
-                    artists={`${likedData.total} ${likedData.total === 1 ? (t("library.song") || "canciÃ³n") : (t("library.songs") || "canciones")}`}
+                    artists={`${likedData.total} ${likedData.total === 1 ? (t("library.song") || "canción") : (t("library.songs") || "canciones")}`}
                     artistsClickable={false}
                     coverUrl=""
                     icon={<HeartFill size={22} className={hasCustomBg ? "text-white/80" : "text-zinc-400 dark:text-zinc-500"} />}
@@ -183,15 +280,47 @@ export default function HomePage() {
             )}
 
             {/* Daily Mixes (Hecho para ti) */}
-            {dailyMixes && dailyMixes.length > 0 && (
+            {(dailyMixesLoading || (dailyMixes && dailyMixes.length > 0)) && (
               <DailyMixesSection
                 mixes={dailyMixes}
-                headingMarginTop="mt-[22px]"
+                isLoading={dailyMixesLoading}
+                isRefreshing={dailyMixesRefreshing}
+                onRefresh={refreshDailyMixes}
+                headingMarginTop={uiDensity === "compact" ? "mt-[14px]" : "mt-[22px]"}
               />
             )}
 
+            {/* Cover Flow 3D Showcase (controlled from Appearance settings) */}
+            {homeShowCoverFlow && (() => {
+              const shelfItems = buildHomeCoverFlowItems(
+                dailyMixes,
+                popularAlbums,
+                popularPlaylists,
+              );
+              if (shelfItems.length === 0) return null;
+              return (
+                <div className={`px-8 ${uiDensity === "compact" ? "mt-[14px]" : "mt-[22px]"} flex flex-col gap-2`}>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setHomeShowCoverFlow(false)}
+                      className="h-7 px-3 rounded-lg bg-[#121619] hover:bg-white/[0.06] border border-white/10 text-[11.5px] text-white/75 hover:text-white cursor-pointer"
+                    >
+                      Ocultar Estantería 3D
+                    </button>
+                  </div>
+                  <CoverFlow3D
+                    compact
+                    title="Estantería 3D · Contraportada física"
+                    subtitle="Toca la carátula central para girarla 180° y reproducir cualquier tema"
+                    items={shelfItems}
+                  />
+                </div>
+              );
+            })()}
+
             {/* Listening Right Now (Tendencias) */}
-            {popularTracksOnly && popularTracksOnly.length > 0 && (
+            {homeShowGlobalSections && popularTracksOnly && popularTracksOnly.length > 0 && (
               <PopularTracksSection
                 title={t("home.whatEveryonesOn") || "Lo que todos estÃ¡n escuchando"}
                 icon={<FireFill className="w-5 h-5 text-amber-500" />}
@@ -206,12 +335,12 @@ export default function HomePage() {
                 title={t("home.jumpBackIn") || "Volver a escuchar"}
                 icon={<TimeFill className="w-5 h-5 text-sky-400" />}
                 items={recentlyPlayed}
-                headingMarginTop="mt-[22px]"
+                headingMarginTop={uiDensity === "compact" ? "mt-[14px]" : "mt-[22px]"}
               />
             )}
 
             {/* Most Listened of All Time */}
-            {popularTracksAllTime && popularTracksAllTime.length > 0 && (
+            {homeShowGlobalSections && popularTracksAllTime && popularTracksAllTime.length > 0 && (
               <PopularTracksSection
                 title={t("home.mostListened") || "MÃ¡s escuchadas de todos los tiempos"}
                 icon={<TrophyFill className="w-5 h-5 text-yellow-500" />}
@@ -221,7 +350,7 @@ export default function HomePage() {
             )}
 
             {/* Top Albums */}
-            {popularAlbums && popularAlbums.length > 0 && (
+            {homeShowGlobalSections && popularAlbums && popularAlbums.length > 0 && (
               <PopularTracksSection
                 title={t("home.popularAlbums") || "Ãlbumes populares"}
                 icon={<AlbumFill className="w-5 h-5 text-emerald-400" />}
@@ -231,7 +360,7 @@ export default function HomePage() {
             )}
 
             {/* Popular Playlists */}
-            {popularPlaylists && popularPlaylists.length > 0 && (
+            {homeShowGlobalSections && popularPlaylists && popularPlaylists.length > 0 && (
               <PopularTracksSection
                 title={t("home.popularPlaylists") || "Listas de reproducciÃ³n populares"}
                 icon={<PlaylistFill className="w-5 h-5 text-rose-400" />}

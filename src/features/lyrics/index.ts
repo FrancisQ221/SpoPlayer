@@ -4,7 +4,7 @@ export {
   type ParsedLyrics,
   type WordData,
 } from "./engine/lyricsParser";
-export { braccatoThemeCss } from "./engine/braccatoTheme";
+export { braccatoThemeCss, getBraccatoThemeCss } from "./engine/braccatoTheme";
 export {
   useLyricsStore,
   hasSyncedLyricsSources,

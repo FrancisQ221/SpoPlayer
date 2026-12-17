@@ -56,7 +56,7 @@ class SleepTimerManager {
     const store = usePlayerStore.getState();
     const { sleepTimerEnd, sleepTimerType, status, volume } = store;
 
-    if (!sleepTimerEnd || sleepTimerType === "end_of_track" || status !== "playing") {
+    if (!sleepTimerEnd || sleepTimerType === "end_of_track") {
       return;
     }
 
@@ -69,9 +69,15 @@ class SleepTimerManager {
         store.setVolume(this.baseVolume);
         this.baseVolume = null;
       }
-      playerEngine.pause();
+      if (status === "playing") {
+        playerEngine.pause();
+        showToast("Música pausada por temporizador de apagado", "info");
+      }
       store.setSleepTimer(null, null);
-      showToast("Música pausada por temporizador de apagado", "info");
+      return;
+    }
+
+    if (status !== "playing") {
       return;
     }
 

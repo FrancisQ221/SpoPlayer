@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import HomePage from "@/features/home/ui/HomePage";
 import LibraryPage from "@/features/library/ui/LibraryPage";
@@ -6,6 +7,8 @@ import ArtistPage from "@/features/artist/ui/ArtistPage";
 import CollectionPage from "@/features/collection/ui/CollectionPage";
 import LoginPage from "@/features/auth/ui/LoginPage";
 import PlayerPage from "@/features/player/ui/FullscreenPlayer";
+
+const SettingsPage = lazy(() => import("@/features/settings/ui/SettingsPage"));
 
 export function AppRoutes() {
   return (
@@ -16,7 +19,14 @@ export function AppRoutes() {
       <Route path="/artist" element={<ArtistPage />} />
       <Route path="/collection" element={<CollectionPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/settings" element={<Navigate to="/" replace />} />
+      <Route
+        path="/settings"
+        element={
+          <Suspense fallback={null}>
+            <SettingsPage />
+          </Suspense>
+        }
+      />
       <Route path="/player" element={<PlayerPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

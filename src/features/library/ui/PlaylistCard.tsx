@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { memo, useCallback, useState } from "react";
-import { PlaylistFill } from "@mingcute/react";
+import { PlaylistFill, PlayFill } from "@mingcute/react";
 import DropdownMenu from "@/shared/ui/DropdownMenu";
 import type { DropdownMenuItem } from "@/shared/ui/DropdownMenu";
 import type { PlaylistVariant } from "../types";
@@ -105,34 +105,42 @@ function PlaylistCard({
 
   const cardContent = (
     <>
-      <div
-        className={`relative aspect-square w-full overflow-hidden bg-border-alpha-14 ${
-          variant === "artist" ? "rounded-full" : "rounded-md"
-        } flex items-center justify-center`}
-      >
-        {effectiveUrls.length > 0 ? (
-          hasCollage ? (
-            <CoverCollage urls={effectiveUrls} title={title} />
+      <div className="relative w-full">
+        {variant !== "artist" && <span className="spoplayer-vinyl-peek" aria-hidden="true" />}
+        <div
+          className={`spoplayer-media-cover relative z-[1] aspect-square w-full overflow-hidden bg-border-alpha-14 ${
+            variant === "artist" ? "rounded-full" : "rounded-md"
+          } flex items-center justify-center`}
+        >
+          {effectiveUrls.length > 0 ? (
+            hasCollage ? (
+              <CoverCollage urls={effectiveUrls} title={title} />
+            ) : (
+              <CoverImage
+                src={effectiveUrls[0]}
+                alt={title}
+                fill
+                sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw"
+                className="object-cover transition-all duration-300 group-hover:brightness-[1.15]"
+                draggable={false}
+                unoptimized
+              />
+            )
           ) : (
-            <CoverImage
-              src={effectiveUrls[0]}
-              alt={title}
-              fill
-              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw"
-              className="object-cover transition-all duration-300 group-hover:brightness-[1.15]"
-              draggable={false}
-              unoptimized
-            />
-          )
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <PlaylistFill
-              size={32}
-              color="var(--color-border-alpha-33)"
-              className="text-border-alpha-33"
-            />
-          </div>
-        )}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <PlaylistFill
+                size={32}
+                color="var(--color-border-alpha-33)"
+                className="text-border-alpha-33"
+              />
+            </div>
+          )}
+          {variant !== "artist" && (
+            <span className="spoplayer-card-play-badge" aria-hidden="true">
+              <PlayFill size={16} />
+            </span>
+          )}
+        </div>
       </div>
       <div
         className={`flex flex-col ${
@@ -165,7 +173,7 @@ function PlaylistCard({
       <div onContextMenu={handleContextMenu}>
         <Link
           to={href}
-          className={`group flex flex-col gap-[8px] no-underline ${className}`}
+          className={`spoplayer-media-card group flex flex-col gap-[8px] no-underline ${className}`}
           draggable={false}
           onDragStart={(e) => e.preventDefault()}
         >
@@ -182,7 +190,7 @@ function PlaylistCard({
         <button
           type="button"
           onClick={onClick}
-          className={`group flex flex-col gap-[8px] text-left border-0 bg-transparent p-0 w-full cursor-pointer transition-transform active:scale-[0.98] ${className}`}
+          className={`spoplayer-media-card group flex flex-col gap-[8px] text-left border-0 bg-transparent p-0 w-full cursor-pointer transition-transform active:scale-[0.98] ${className}`}
           draggable={false}
           onDragStart={(e) => e.preventDefault()}
         >
@@ -196,7 +204,7 @@ function PlaylistCard({
   return (
     <div onContextMenu={handleContextMenu}>
       <div
-        className={`group flex flex-col gap-[8px] ${className}`}
+        className={`spoplayer-media-card group flex flex-col gap-[8px] ${className}`}
         draggable={false}
         onDragStart={(e) => e.preventDefault()}
       >

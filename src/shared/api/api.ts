@@ -803,6 +803,9 @@ export const api = {
   },
 
   updateProfile(data: UpdateProfileInput): Promise<PublicUser> {
+    if (supabaseBackend.isAvailable()) {
+      return supabaseBackend.updateProfile(data);
+    }
     return request<PublicUser>("/v1/users/me", {
       method: "PATCH",
       body: JSON.stringify(data),

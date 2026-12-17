@@ -1,5 +1,6 @@
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useState, useMemo, useRef, Suspense } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import CollectionPageSkeleton from "./CollectionPageSkeleton";
 import {
   AddLine,
@@ -29,6 +30,8 @@ import {
   DropdownMenu,
   SIDEBAR_TITLE_CLASS,
   SIDEBAR_SUBTITLE_CLASS,
+  BatchActionBar,
+  useTrackSelection,
 } from "@/shared/ui";
 import type { Track } from "@/shared/types";
 import { useTranslation } from "@/languages";
@@ -36,7 +39,8 @@ import { useModalStore } from "@/features/library";
 import { buildShareUrl } from "@/shared/utils/share";
 import { useExternalItems } from "@/features/library/hooks";
 import { useCollection } from "../hooks/useCollection";
-import { useIsContentTransparent } from "@/features/settings/store/customizationStore";
+import { useIsContentTransparent, useCustomizationStore } from "@/features/settings/store/customizationStore";
+import { useCoverDominantColor } from "@/shared/lib/coverColor";
 import {
   useTrackSearch,
   useTrackSearchButtonLabel,
@@ -54,8 +58,12 @@ function CollectionContent() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const hasCustomBg = useIsContentTransparent();
+  const lowPowerVisuals = useCustomizationStore((s) => s.lowPowerVisuals);
 
   const { data, loading } = useCollection(type, id);
+  const editorialGlow = useCoverDominantColor(
+    !lowPowerVisuals && !hasCustomBg ? data?.coverUrl : null,
+  );
   const entityType = type === "playlist" ? "playlist" : "album";
   const decodedId = id ? decodeURIComponent(id) : "";
   const isDailyMix = Boolean(
@@ -143,8 +151,10 @@ function CollectionContent() {
   }, [isReady, skeletonExited]);
 
   const playbackContext = id ? `${entityType}:${decodedId}` : (data?.title || null);
+  const collectionTracks = data?.tracks ?? NO_TRACKS;
+  const selection = useTrackSelection(collectionTracks);
 
-  const search = useTrackSearch(data?.tracks ?? NO_TRACKS, `${type}:${decodedId}`);
+  const search = useTrackSearch(collectionTracks, `${type}:${decodedId}`);
   const searchButtonLabel = useTrackSearchButtonLabel();
   const visibleTracks = useMemo(
     () => search.matches ?? (data?.tracks ?? NO_TRACKS).map((track, index) => ({ track, index })),
@@ -225,6 +235,14 @@ function CollectionContent() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const rowVirtualizer = useVirtualizer({
+    count: visibleTracks.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => 64,
+    overscan: 12,
+    getItemKey: (index) => visibleTracks[index]?.track?.id ?? index,
+  });
+
   // results start at the top, not wherever the full list was scrolled to
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
@@ -282,8 +300,21 @@ function CollectionContent() {
 
   if (!loading && !data) {
     return (
-      <div className="h-full w-full bg-transparent flex items-center justify-center">
-        <span className="text-text-secondary">{t("collection.not_found")}</span>
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center gap-4 px-6 text-center select-none">
+        <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary,#00f59b)]/10 border border-[var(--accent-primary,#00f59b)]/25 flex items-center justify-center text-[var(--accent-primary,#00f59b)]">
+          <DiscLine size={30} />
+        </div>
+        <div className="flex flex-col gap-1 max-w-[300px]">
+          <span className="text-[15px] font-semibold text-text-primary">{t("collection.not_found")}</span>
+          <span className="text-[12.5px] text-text-tertiary">No pudimos cargar esta colección en este momento.</span>
+        </div>
+        <Button
+          variant={hasCustomBg ? "glass-primary" : "primary"}
+          onClick={() => navigate("/library")}
+          className="!h-[34px] px-4 !text-[12.5px]"
+        >
+          Volver a Biblioteca
+        </Button>
       </div>
     );
   }
@@ -292,6 +323,18 @@ function CollectionContent() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-transparent">
+      {!lowPowerVisuals && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 right-0 h-[250px] transition-opacity duration-500"
+          style={{
+            opacity: editorialGlow ? 0.24 : 0.1,
+            background: editorialGlow
+              ? `radial-gradient(ellipse 75% 95% at 22% 0%, ${editorialGlow}, transparent 74%)`
+              : "radial-gradient(ellipse 65% 85% at 22% 0%, var(--accent-primary, #00f59b), transparent 74%)",
+          }}
+        />
+      )}
 
       <div className="absolute top-0 left-0 right-0 h-[56px] z-10 flex flex-row items-stretch select-none pointer-events-none">
         <div
@@ -522,6 +565,24 @@ function CollectionContent() {
                           <Search2Line size={16} />
                         </Button>
 
+                        <Button
+                          variant={hasCustomBg ? "glass-action" : "outline"}
+                          onClick={() =>
+                            selection.selectionMode
+                              ? selection.clearSelection()
+                              : selection.setSelectionMode(true)
+                          }
+                          disabled={!data || data.tracks.length === 0}
+                          className={`!h-[36px] !w-[36px] shrink-0 !p-0 flex items-center justify-center ${
+                            selection.selectionMode
+                              ? "!border-[var(--accent-primary,#00f59b)] !text-[var(--accent-primary,#00f59b)] bg-[var(--accent-primary,#00f59b)]/15"
+                              : "text-text-primary"
+                          }`}
+                          title={selection.selectionMode ? "Salir de selección múltiple" : "Seleccionar varias pistas (Ctrl/Shift+Clic)"}
+                        >
+                          <CheckLine size={16} />
+                        </Button>
+
                         {!isDailyMix && (
                           <DropdownMenu
                             trigger={
@@ -576,39 +637,63 @@ function CollectionContent() {
                 {search.matches && search.matches.length === 0 ? (
                   <TrackSearchEmpty query={search.activeQuery} onClear={() => search.setQuery("")} />
                 ) : (
-                <div className="flex flex-col">
-                  {visibleTracks.map(({ track, index }) => (
-                    <SongCardWithMenu
-                      key={track.id}
-                      id={track.id}
-                      title={track.title}
-                      artists={track.artists}
-                      artistId={track.artistId}
-                      artistList={track.artistList}
-                      coverUrl={track.coverUrl || data.coverUrl}
-                      highlight={search.activeQuery || undefined}
-                      trackNumber={isAlbum ? index + 1 : undefined}
-                      duration={
-                        track.durationMs
-                          ? `${Math.floor(track.durationMs / 60000)}:${Math.floor(
-                              (track.durationMs % 60000) / 1000,
+                <div
+                  className="relative w-full"
+                  style={{
+                    height: `${rowVirtualizer.getTotalSize()}px`,
+                  }}
+                >
+                  {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                    const entry = visibleTracks[virtualRow.index];
+                    if (!entry) return null;
+                    const { track, index } = entry;
+                    return (
+                      <div
+                        key={virtualRow.key}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          width: "100%",
+                          height: `${virtualRow.size}px`,
+                          transform: `translateY(${virtualRow.start}px)`,
+                        }}
+                      >
+                        <SongCardWithMenu
+                          id={track.id}
+                          title={track.title}
+                          artists={track.artists}
+                          artistId={track.artistId}
+                          artistList={track.artistList}
+                          coverUrl={track.coverUrl || data.coverUrl}
+                          highlight={search.activeQuery || undefined}
+                          trackNumber={isAlbum ? index + 1 : undefined}
+                          selectable={selection.selectionMode}
+                          selected={selection.selectedIds.has(track.id)}
+                          onToggleSelect={(e) => selection.toggleTrackSelection(track.id, index, e.shiftKey)}
+                          duration={
+                            track.durationMs
+                              ? `${Math.floor(track.durationMs / 60000)}:${Math.floor(
+                                  (track.durationMs % 60000) / 1000,
+                                )
+                                  .toString()
+                                  .padStart(2, "0")}`
+                              : undefined
+                          }
+                          durationMs={track.durationMs}
+                          explicit={track.explicit}
+                          onPlay={() =>
+                            playerEngine.playTrack(
+                              track,
+                              data.tracks,
+                              playbackContext,
+                              data.coverUrl,
                             )
-                              .toString()
-                              .padStart(2, "0")}`
-                          : undefined
-                      }
-                      durationMs={track.durationMs}
-                      explicit={track.explicit}
-                      onPlay={() =>
-                        playerEngine.playTrack(
-                          track,
-                          data.tracks,
-                          playbackContext,
-                          data.coverUrl,
-                        )
-                      }
-                    />
-                  ))}
+                          }
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
                 )}
               </section>
@@ -629,6 +714,14 @@ function CollectionContent() {
           </div>
         )}
       </div>
+
+      <BatchActionBar
+        selectedTracks={selection.selectedTracks}
+        totalCount={collectionTracks.length}
+        contextTitle={data?.title || "Colección"}
+        onSelectAll={selection.selectAll}
+        onClear={selection.clearSelection}
+      />
     </div>
   );
 }

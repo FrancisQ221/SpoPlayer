@@ -12,6 +12,7 @@ import {
 } from "@/shared/api";
 import { playerEngine } from "@/features/player";
 import { queryCache } from "@/shared/cache/queryCache";
+import { getStoredLocalProfile, saveStoredLocalProfile } from "./profileStore";
 
 export type AuthStatus = "initializing" | "authenticated" | "anonymous";
 export type AuthState = {
@@ -34,13 +35,30 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   initialize: async () => {
     const stored = getAuthSession();
+    const localProfile = getStoredLocalProfile();
+
     if (!stored) {
-      set({ status: "anonymous", user: null });
+      const localUser: PublicUser = {
+        id: "local_user",
+        displayName: localProfile.displayName || "Usuario Local",
+        username: localProfile.username || "local",
+        bio: localProfile.bio || null,
+        avatarUrl: localProfile.avatarUrl || null,
+        bannerUrl: localProfile.bannerUrl || null,
+        isPublic: true,
+        showActivity: true,
+        showHistory: true,
+        showLikedTracks: true,
+        participateLeaderboards: false,
+      };
+      set({ status: "anonymous", user: localUser });
       return;
     }
+
     // Optimistically authenticate if stored user is present
     if (stored.user) {
-      set({ status: "authenticated", user: stored.user });
+      const mergedUser = { ...stored.user, ...localProfile };
+      set({ status: "authenticated", user: mergedUser });
     }
     try {
       const getMePromise = api.getMe();
@@ -49,8 +67,18 @@ export const useAuthStore = create<AuthState>((set) => ({
       );
       const user = await Promise.race([getMePromise, timeoutPromise]);
       const current = getAuthSession();
-      if (current) setAuthSession({ ...current, user: user ?? current.user });
-      set({ status: "authenticated", user: user ?? current?.user ?? stored.user });
+      const finalUser = user
+        ? { ...user, ...localProfile }
+        : current?.user
+        ? { ...current.user, ...localProfile }
+        : stored.user
+        ? { ...stored.user, ...localProfile }
+        : null;
+
+      if (current && finalUser) {
+        setAuthSession({ ...current, user: finalUser });
+      }
+      set({ status: "authenticated", user: finalUser });
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         // Attempt refresh before clearing session in case access token expired between sessions
@@ -61,10 +89,18 @@ export const useAuthStore = create<AuthState>((set) => ({
             if (refreshed) {
               const retryUser = await api.getMe().catch(() => null);
               const active = getAuthSession();
-              if (active) setAuthSession({ ...active, user: retryUser ?? active.user });
+              const refreshedUser = retryUser
+                ? { ...retryUser, ...localProfile }
+                : refreshed.user
+                ? { ...refreshed.user, ...localProfile }
+                : current.user;
+
+              if (active && refreshedUser) {
+                setAuthSession({ ...active, user: refreshedUser });
+              }
               set({
                 status: "authenticated",
-                user: retryUser ?? refreshed.user ?? current.user ?? stored.user,
+                user: refreshedUser,
               });
               return;
             }
@@ -72,12 +108,12 @@ export const useAuthStore = create<AuthState>((set) => ({
             // refresh failed
           }
         }
-        // refreshAuthSession already drops the session when the server rejects the refresh token (401/403).
-        // still here = the refresh failed for a transient reason (network, 5xx), so keep the user signed in.
-        // shortcut: a server answering 400/422 for a dead refresh token keeps a broken session, use logout then
         const remaining = getAuthSession();
         if (remaining?.refreshToken) {
-          set({ status: "authenticated", user: remaining.user ?? stored.user });
+          set({
+            status: "authenticated",
+            user: remaining.user ? { ...remaining.user, ...localProfile } : null,
+          });
           return;
         }
         setAuthSession(null);
@@ -85,7 +121,10 @@ export const useAuthStore = create<AuthState>((set) => ({
       } else {
         // If it's a network error, timeout, or transient 5xx, preserve authenticated state if we have a stored session
         if (stored.user || stored.accessToken) {
-          set({ status: "authenticated", user: stored.user });
+          set({
+            status: "authenticated",
+            user: stored.user ? { ...stored.user, ...localProfile } : null,
+          });
         } else {
           setAuthSession(null);
           set({ status: "anonymous", user: null });
@@ -95,7 +134,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   login: async (email, password) => {
     const result = await api.login(email, password);
-    set({ status: "authenticated", user: result.user });
+    const localProfile = getStoredLocalProfile();
+    const mergedUser = { ...result.user, ...localProfile };
+    set({ status: "authenticated", user: mergedUser });
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("library:changed"));
     }
@@ -108,15 +149,41 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
   updateProfile: async (patch) => {
-    const updated = await api.updateProfile(patch);
-    const current = getAuthSession();
-    if (current) {
-      setAuthSession({ ...current, user: { ...current.user, ...updated } });
+    saveStoredLocalProfile(patch);
+
+    let updatedFromBackend: PublicUser | null = null;
+    try {
+      updatedFromBackend = await api.updateProfile(patch);
+    } catch (err) {
+      console.warn("[Auth] Cloud update failed, using local fallback:", err);
     }
-    set((prev) => ({
-      user: prev.user ? { ...prev.user, ...updated } : updated,
-    }));
-    return updated;
+
+    const current = getAuthSession();
+    const currentUser = useAuthStore.getState().user;
+    const mergedUser: PublicUser = {
+      ...(currentUser || {
+        id: "local_user",
+        username: "local",
+        displayName: "Usuario",
+        isPublic: true,
+        showActivity: true,
+        showHistory: true,
+        showLikedTracks: true,
+        participateLeaderboards: false,
+      }),
+      ...(updatedFromBackend || {}),
+      ...patch,
+    };
+
+    if (current) {
+      setAuthSession({ ...current, user: mergedUser });
+    }
+    set({ user: mergedUser });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("profile:updated"));
+      window.dispatchEvent(new Event("library:changed"));
+    }
+    return mergedUser;
   },
   logout: async () => {
     await clearPlayback();

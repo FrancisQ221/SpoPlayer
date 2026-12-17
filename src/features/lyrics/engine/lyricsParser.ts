@@ -137,7 +137,7 @@ export function parseRawLyrics(
       timeMs: line.startTimeMs,
       durationMs: line.durationMs,
       text: line.words,
-      isInstrumental: Boolean((line as any).isInstrumental),
+      isInstrumental: Boolean(line.isInstrumental),
       words: line.parts?.map((p) => ({
         timeMs: p.startTimeMs,
         endMs: p.startTimeMs + p.durationMs,

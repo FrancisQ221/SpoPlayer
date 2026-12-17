@@ -19,6 +19,14 @@ import { setSpatialAudioEnabled, setSpatialAudioSpeed } from "./spatialAudio";
 const RECOVERY_HOLD_MS = 3000;
 const WAITING_GRACE_MS = 300; // a buffering hiccup shorter than this never shows // must play this far past a recovery before it may retry again
 
+/** HTMLAudioElement extended with vendor-prefixed pitch preservation properties. */
+interface ExtendedHTMLAudioElement extends HTMLAudioElement {
+  /** Firefox vendor-prefixed version of `preservesPitch`. */
+  mozPreservesPitch?: boolean;
+  /** Safari / older Chrome vendor-prefixed version of `preservesPitch`. */
+  webkitPreservesPitch?: boolean;
+}
+
 export class PlayerRuntime {
   private audio: HTMLAudioElement;
   private currentTrackId: string | null = null;
@@ -293,10 +301,11 @@ export class PlayerRuntime {
           const bassSwapEnabled = usePlayerStore.getState().bassSwapEnabled ?? true;
           applyBassSwapToOutgoing(1 - fadeProgress, bassSwapEnabled);
 
-          // Advance to next track seamlessly near the end of the crossfade window
-          if (remainingSec <= 0.35 && !this.crossfadeTriggered) {
+          // Advance to next track seamlessly with true DJ-grade overlap crossfade
+          const transitionThresholdSec = Math.max(0.35, Math.min(crossfadeSec * 0.75, 2.5));
+          if (remainingSec <= transitionThresholdSec && !this.crossfadeTriggered) {
             this.crossfadeTriggered = true;
-            log("cyan", "audio", `crossfade transition triggered (${crossfadeSec}s)`);
+            log("cyan", "audio", `crossfade transition triggered (${crossfadeSec}s, remaining: ${remainingSec.toFixed(1)}s)`);
             this.onEnded?.();
             const state = usePlayerStore.getState();
             state.dispatch({ type: "SKIP_NEXT", isAutoEnd: true });
@@ -497,8 +506,8 @@ export class PlayerRuntime {
       this.audio.playbackRate = targetRate;
       this.audio.defaultPlaybackRate = targetRate;
       this.audio.preservesPitch = targetPreserves;
-      (this.audio as any).mozPreservesPitch = targetPreserves;
-      (this.audio as any).webkitPreservesPitch = targetPreserves;
+      (this.audio as ExtendedHTMLAudioElement).mozPreservesPitch = targetPreserves;
+      (this.audio as ExtendedHTMLAudioElement).webkitPreservesPitch = targetPreserves;
     } catch {
       // Audio element not initialized or properties unsupported
     }
@@ -799,7 +808,9 @@ export class PlayerRuntime {
         const playPromise = this.audio.play();
         this.activePlayPromise = playPromise;
         await playPromise;
+        pitchShifter.cancelIdleSuspension();
         pitchShifter.resumeContext();
+        pitchShifter.fadeMasterGain(1.0, 0.05);
 
         const audioStartLatencyMs = Math.round(
           performance.now() - this.loadStartTime,
@@ -868,7 +879,9 @@ export class PlayerRuntime {
       const playPromise = this.audio.play();
       this.activePlayPromise = playPromise;
       await playPromise;
+      pitchShifter.cancelIdleSuspension();
       pitchShifter.resumeContext();
+      pitchShifter.fadeMasterGain(1.0, 0.05);
 
       const audioStartLatencyMs = Math.round(
         performance.now() - this.loadStartTime,
@@ -972,9 +985,13 @@ export class PlayerRuntime {
     usePlayerStore.getState().setStatus("paused");
     log("cyan", "audio", "pause requested (fading out)");
 
+    // Smooth Web Audio hardware anti-pop ramp
+    pitchShifter.fadeMasterGain(0, 0.04);
+
     this.fadeVolume(0, 180, () => {
       if (epoch !== this.loadEpoch) return;
       this.audio.pause();
+      pitchShifter.scheduleIdleSuspension();
     });
   }
 
@@ -985,7 +1002,9 @@ export class PlayerRuntime {
 
     const targetVolume = usePlayerStore.getState().volume;
     usePlayerStore.getState().setStatus("playing");
+    pitchShifter.cancelIdleSuspension();
     pitchShifter.resumeContext();
+    pitchShifter.fadeMasterGain(1.0, 0.05);
     this.applyPlaybackRateAndPitch();
     log("cyan", "audio", "resume requested (fading in)");
 

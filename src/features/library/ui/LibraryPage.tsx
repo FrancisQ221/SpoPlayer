@@ -160,7 +160,7 @@ export default function LibraryPage() {
   const [viewMode, setViewMode] = useState<LibraryViewMode>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("spoplayer_library_view_mode");
-      if (saved === "grid" || saved === "list") {
+      if (saved === "grid" || saved === "list" || saved === "coverflow") {
         return saved;
       }
     }
@@ -465,6 +465,7 @@ export default function LibraryPage() {
                       hasSearchQuery={hasSearchQuery}
                       activeTab={activeTab}
                       viewMode={viewMode}
+                      likedCount={activeTab === "playlists" && !hasSearchQuery ? likedCount : undefined}
                       sentinelRef={sentinelRef}
                       prependNodes={
                         activeTab === "playlists" && !hasSearchQuery
@@ -473,7 +474,7 @@ export default function LibraryPage() {
                                 key="likes-playlist-card"
                                 count={likedCount}
                                 isLoading={likedCountLoading}
-                                viewMode={viewMode}
+                                viewMode={viewMode === "list" ? "list" : "grid"}
                                 onClick={() =>
                                   navigate("/library/playlist?id=likes")
                                 }
@@ -483,7 +484,7 @@ export default function LibraryPage() {
                                     <ImportingPlaylistCard
                                       key={`importing-playlist-${importJob.id}`}
                                       job={importJob}
-                                      viewMode={viewMode}
+                                      viewMode={viewMode === "list" ? "list" : "grid"}
                                     />,
                                   ]
                                 : []),

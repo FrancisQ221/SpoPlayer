@@ -95,7 +95,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
 
   const handleExportMp3 = useCallback(async () => {
     if (!id) return;
-    const electron = (window as any).spoplayer;
+    const electron = window.spoplayerElectron || (window as any).spoplayer;
     if (!electron?.exportTrackMp3) {
       showToast("Exportación disponible solo en la app de escritorio", "error");
       return;
@@ -160,7 +160,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
   const handleOpenLocalFolder = useCallback(async () => {
     if (!id || !id.startsWith("local:")) return;
     const rawPath = decodeURIComponent(id.slice("local:".length));
-    const electron = (window as any).spoplayer;
+    const electron = window.spoplayerElectron || (window as any).spoplayer;
     if (electron?.openLocalFileInFolder) {
       await electron.openLocalFileInFolder(rawPath);
     }

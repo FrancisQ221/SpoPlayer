@@ -144,10 +144,9 @@ export function useDiscordSync() {
 
     const artistName =
       (currentTrack?.artists && typeof currentTrack.artists === "string" ? currentTrack.artists : "") ||
-      ((currentTrack as any)?.artist && typeof (currentTrack as any).artist === "string" ? (currentTrack as any).artist : "") ||
       (Array.isArray(currentTrack?.artistList) && currentTrack.artistList.length > 0
         ? currentTrack.artistList
-            .map((a: any) => (typeof a === "string" ? a : a?.name))
+            .map((a) => (typeof a === "string" ? a : a?.name))
             .filter(Boolean)
             .join(", ")
         : "") ||

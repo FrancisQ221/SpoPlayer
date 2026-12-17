@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { FaUser } from "react-icons/fa";
 
 export interface UserAvatarProps {
@@ -15,6 +15,10 @@ export interface UserAvatarProps {
 export function UserAvatar({ user, size = 36, className = "" }: UserAvatarProps) {
   const [imgError, setImgError] = useState(false);
 
+  useEffect(() => {
+    setImgError(false);
+  }, [user?.avatarUrl]);
+
   const initial = useMemo(() => {
     if (!user) return "";
     const name = user.displayName?.trim() || user.username?.trim() || user.email?.trim() || "";
@@ -22,10 +26,11 @@ export function UserAvatar({ user, size = 36, className = "" }: UserAvatarProps)
   }, [user]);
 
   const hasImage = Boolean(user?.avatarUrl && !imgError);
+  const roundedClass = className.includes("rounded-") ? "" : "rounded-full";
 
   return (
     <div
-      className={`rounded-[6px] bg-border-alpha-14 flex items-center justify-center text-text-secondary border border-border-primary/50 flex-shrink-0 overflow-hidden select-none ${className}`}
+      className={`${roundedClass} bg-white/[0.05] flex items-center justify-center text-text-secondary border border-white/[0.08] flex-shrink-0 overflow-hidden select-none ${className}`}
       style={{ width: size, height: size }}
     >
       {hasImage ? (
@@ -38,7 +43,7 @@ export function UserAvatar({ user, size = 36, className = "" }: UserAvatarProps)
         />
       ) : initial ? (
         <span
-          className="text-text-primary font-medium select-none"
+          className="text-[#f5ede2] font-semibold select-none"
           style={{ fontSize: Math.max(12, Math.floor(size * 0.42)) }}
         >
           {initial}

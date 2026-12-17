@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { AuthRefreshResult, StoredAuthSession } from "./auth-session-store";
 import { startPoTokenWorker } from "./potoken-preload";
 import type { MainNetResult } from "./netdiag";
@@ -78,6 +78,7 @@ export interface SpoPlayerElectronApi {
   getDefaultMusicFolders: () => Promise<string[]>;
   parseLocalAudioFile: (filePath: string) => Promise<any | null>;
   openLocalFileInFolder: (filePath: string) => Promise<void>;
+  getPathForFile?: (file: File) => string;
   exportTrackMp3: (input: {
     title: string;
     artist: string;
@@ -225,6 +226,13 @@ const api: SpoPlayerElectronApi = {
   getDefaultMusicFolders: () => ipcRenderer.invoke("local-music:get-default-folders"),
   parseLocalAudioFile: (filePath) => ipcRenderer.invoke("local-music:parse-file", filePath),
   openLocalFileInFolder: (filePath) => ipcRenderer.invoke("local-music:open-in-folder", filePath),
+  getPathForFile: (file) => {
+    try {
+      return webUtils.getPathForFile(file);
+    } catch {
+      return (file as any).path || "";
+    }
+  },
   exportTrackMp3: (input) => ipcRenderer.invoke("export:track-mp3", input),
   saveDump: (input) => ipcRenderer.invoke("dialog:save-dump", input),
   setAppIcon: (dataUrl, options) =>

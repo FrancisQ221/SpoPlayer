@@ -6,20 +6,15 @@ import {
   useState,
   useMemo,
   useSyncExternalStore,
+  lazy,
+  Suspense,
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Search3Fill,
-  Search3Line,
-  CloseCircleFill,
-  GridFill,
-  Music2Fill,
-  User2Fill,
-  AlbumFill,
-  PlaylistFill,
-} from "@mingcute/react";
+import { useAuthStore } from "@/features/auth";
 import Sidebar from "./Sidebar";
+import TopHeader from "./TopHeader";
+import SearchOverlay from "./SearchOverlay";
 import WindowControls from "./WindowControls";
 import PageTransition from "./PageTransition";
 import RightDrawer from "./RightDrawer";
@@ -40,8 +35,7 @@ import {
   MiniPlayer,
   usePlayerStore,
 } from "@/features/player";
-import SearchResultsList from "@/features/search/ui/SearchResultsList";
-import { SearchHistoryList, useSearchHistoryStore } from "@/features/search";
+import { useSearchHistoryStore } from "@/features/search";
 import { useTranslation } from "@/languages";
 import { useTheme } from "next-themes";
 import {
@@ -54,12 +48,20 @@ import {
   CreatePlaylistModal,
   useModalStore,
 } from "@/features/library";
-import { SettingsModal, useCustomizationStore, getBlockStyle } from "@/features/settings";
+import { useCustomizationStore, getBlockStyle } from "@/features/settings/store/customizationStore";
 import { UpdateModal, UpdateToastBridge } from "@/features/updater";
-import { StatsModal } from "@/features/stats/ui/StatsModal";
-import { AudioVisualizerModal } from "@/features/player/ui/AudioVisualizerModal";
-import { EqualizerModal } from "@/features/player/ui/EqualizerModal";
 import { useLastFmScrobbler } from "@/features/scrobbler/hooks/useLastFmScrobbler";
+
+// Lazy-loaded heavy overlays to optimize initial startup and bundle size
+const StatsModal = lazy(() =>
+  import("@/features/stats/ui/StatsModal").then((m) => ({ default: m.StatsModal })),
+);
+const AudioVisualizerModal = lazy(() =>
+  import("@/features/player/ui/AudioVisualizerModal").then((m) => ({ default: m.AudioVisualizerModal })),
+);
+const EqualizerModal = lazy(() =>
+  import("@/features/player/ui/EqualizerModal").then((m) => ({ default: m.EqualizerModal })),
+);
 
 
 interface AppFrameProps {
@@ -90,9 +92,11 @@ export default function AppFrame({ children }: AppFrameProps) {
   const openSearch = useModalStore((state) => state.openSearch);
   const closeSearch = useModalStore((state) => state.closeSearch);
   const toggleSearch = useModalStore((state) => state.toggleSearch);
-  const openSettings = useModalStore((state) => state.openSettings);
   const statsOpen = useModalStore((state) => state.statsOpen);
+  const openStats = useModalStore((state) => state.openStats);
   const closeStats = useModalStore((state) => state.closeStats);
+  const user = useAuthStore((state) => state.user);
+  const displayName = user?.displayName || user?.username || "Melómano";
   const zenVisualizerOpen = useModalStore((state) => state.zenVisualizerOpen);
   const closeZenVisualizer = useModalStore((state) => state.closeZenVisualizer);
   const equalizerOpen = useModalStore((state) => state.equalizerOpen);
@@ -109,12 +113,7 @@ export default function AppFrame({ children }: AppFrameProps) {
   const setFullscreenPlayerOpen = usePlayerStore((state) => state.setFullscreen);
   const [fullscreenEffectsReady, setFullscreenEffectsReady] = useState(false);
 
-  useEffect(() => {
-    if (pathname === "/settings") {
-      openSettings();
-      navigate("/", { replace: true });
-    }
-  }, [pathname, openSettings, navigate]);
+
 
   useEffect(() => {
     for (const key of LEGACY_LAYOUT_STORAGE_KEYS) {
@@ -290,6 +289,12 @@ export default function AppFrame({ children }: AppFrameProps) {
     [setRightDrawerTab],
   );
   const closeRightPanel = useCallback(() => setQueuePopupOpen(false), []);
+
+  useEffect(() => {
+    const onOpenQueue = () => openRightPanel("queue");
+    window.addEventListener("spoplayer:open-queue", onOpenQueue);
+    return () => window.removeEventListener("spoplayer:open-queue", onOpenQueue);
+  }, [openRightPanel]);
 
   const isBackNavigableRoute =
     pathname === "/artist" ||
@@ -721,6 +726,11 @@ export default function AppFrame({ children }: AppFrameProps) {
       className={`relative flex flex-row h-full w-full overflow-hidden ${
         isEdgeToEdge ? "rounded-none p-0" : "rounded-5xl p-1.5"
       } bg-bg-canvas gap-1.5`}
+      style={
+        {
+          "--miniplayer-clearance": shouldShowMiniPlayer ? "112px" : "24px",
+        } as React.CSSProperties
+      }
       onScroll={(e) => {
         if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0;
         if (e.currentTarget.scrollTop !== 0) e.currentTarget.scrollTop = 0;
@@ -730,7 +740,7 @@ export default function AppFrame({ children }: AppFrameProps) {
 
       <aside
         ref={sidebarRef}
-        className="h-full shrink-0 z-[45] relative bg-[#080d0b] rounded-l-xl rounded-r-sm overflow-hidden transition-[width] duration-300 ease-in-out shadow-xl"
+        className="h-full shrink-0 z-[45] relative bg-[var(--surface-sidebar,#0e0e10)] border-r border-[var(--theme-border,rgba(36,36,40,0.8))] rounded-l-xl rounded-r-sm overflow-hidden transition-[width] duration-300 ease-in-out shadow-2xl"
         style={{ width: currentSidebarWidth }}
       >
         <Sidebar
@@ -776,33 +786,25 @@ export default function AppFrame({ children }: AppFrameProps) {
           } overflow-hidden`}
           style={mainStyle}
         >
-          {/* Central Search Bubble (Burbuja en medio que se expande al presionarla) */}
-          {!searchOpen && !isFullscreenPlayer && (
-            <div className="absolute top-3.5 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <button
-                type="button"
-                onClick={handleSearchToggle}
-                className="pointer-events-auto flex items-center gap-3 h-[42px] px-6 rounded-full bg-[#0e1612]/90 hover:bg-[#14201a]/95 border border-[var(--accent-primary,#00f59b)]/35 hover:border-[var(--accent-primary,#00f59b)]/70 backdrop-blur-2xl shadow-[0_4px_24px_rgba(0,0,0,0.5)] hover:shadow-[0_4px_28px_var(--border-white-alpha-33)] transition-all duration-200 cursor-pointer group active:scale-[0.98]"
-                title={t("settings.shortcuts.search_desc") || "Buscar canciones, artistas o álbumes (Ctrl + K)"}
-              >
-                <Search3Fill className="w-[18px] h-[18px] text-[var(--accent-primary,#00f59b)] group-hover:scale-110 transition-transform shrink-0" />
-                <span className="text-[13px] font-medium text-text-secondary group-hover:text-text-primary transition-colors select-none">
-                  {t("library.search_music") ? `${t("library.search_music")}...` : "Buscar canciones, artistas, álbumes..."}
-                </span>
-                <span className="hidden sm:inline-flex items-center text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-white/[0.08] text-[var(--accent-primary,#00f59b)] border border-[var(--accent-primary,#00f59b)]/25 select-none ml-2">
-                  Ctrl K
-                </span>
-              </button>
-            </div>
+          {/* Top Studio Header Bar - Nocturne Vinyl & Sepia Studio Aesthetic */}
+          {!isFullscreenPlayer && (
+            <TopHeader
+              searchOpen={searchOpen}
+              onSearchToggle={handleSearchToggle}
+              onOpenStats={openStats}
+              pathname={pathname}
+              user={user}
+              displayName={displayName}
+            />
           )}
 
           <div
             ref={mainScrollRef}
-            className={`h-full ${
+            className={`flex-1 h-full ${
               searchOpen || isFullscreenPlayer
                 ? "overflow-hidden"
                 : "overflow-y-auto"
-            } pt-[52px] ${shouldShowMiniPlayer ? "pb-[96px]" : ""}`}
+            } ${shouldShowMiniPlayer ? "pb-[112px]" : ""}`}
           >
 
             <PageTransition>
@@ -891,237 +893,36 @@ export default function AppFrame({ children }: AppFrameProps) {
         ) : null}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {searchOpen && (
-          <motion.div
-            key="search-popup-wrapper"
-            ref={searchPopupRef}
-            initial={{ opacity: 0, y: -12, scale: 0.99 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.99 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute right-0 z-[60] flex flex-col items-center pointer-events-none pt-[56px]`}
-            style={{
-              left: currentSidebarWidth + SHELL_EDGE_GAP,
-              right: SHELL_EDGE_GAP,
-              top: 12,
-            }}
-          >
-            {/* 1. Search Input Island */}
-            <div
-              className="w-[min(660px,calc(100vw-72px))] h-[54px] rounded-[8px] pointer-events-auto flex items-center px-[18px] gap-[14px] bg-bg-panel/95 border border-border-primary/50 backdrop-blur-2xl"
-            >
-              <span className="shrink-0 flex items-center justify-center text-text-tertiary">
-                <AnimatePresence mode="wait" initial={false}>
-                  {searchLoading ? (
-                    <motion.span
-                      key="loader"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.1 }}
-                      className="inline-block h-[17px] w-[17px] rounded-full border-[1.5px] border-text-secondary border-t-transparent animate-spin"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <motion.span
-                      key="icon"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.1 }}
-                      className="inline-flex text-text-tertiary"
-                    >
-                      <Search3Line size={19} />
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </span>
-
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder={t("common.search")}
-                autoFocus
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    submitSearchQuery(searchQuery);
-                    runSearchNow();
-                  }
-                }}
-                className="w-full flex-1 bg-transparent border-none outline-none text-text-primary text-[16px] placeholder:text-text-tertiary font-[400] tracking-tight"
-                style={{
-                  fontFamily: "var(--font-inter), sans-serif",
-                  lineHeight: "1.2",
-                }}
-              />
-
-              {/* Right: Appearing clear button */}
-              <AnimatePresence>
-                {searchQuery.length > 0 && (
-                  <motion.button
-                    key="clear-btn"
-                    initial={{ opacity: 0, scale: 0.85 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.85 }}
-                    transition={{ duration: 0.12 }}
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      setSearchQuery("");
-                      searchInputRef.current?.focus();
-                    }}
-                    className="shrink-0 text-text-tertiary hover:text-text-primary transition-colors border-none bg-transparent p-0 flex items-center justify-center cursor-pointer"
-                  >
-                    <CloseCircleFill size={18} />
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {hasSearchQuery ? (
-                <motion.div
-                  key="search-results-island"
-                  initial={{ opacity: 0, y: -6, scale: 0.99 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.99 }}
-                  transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-[min(660px,calc(100vw-72px))] mt-[8px] max-h-[500px] h-[500px] rounded-[8px] pointer-events-auto flex flex-col overflow-hidden bg-bg-panel/95 border border-border-primary/50 backdrop-blur-2xl"
-                >
-                  <div className="flex gap-[6px] px-[14px] pt-[12px] pb-[6px] shrink-0 overflow-x-auto">
-                    {filterKeys.map((key) => {
-                      const label = filterLabels[key];
-                      const isActive = activeFilter === key;
-                      let Icon = GridFill;
-                      if (key === "tracks") Icon = Music2Fill;
-                      else if (key === "artists") Icon = User2Fill;
-                      else if (key === "albums") Icon = AlbumFill;
-                      else if (key === "playlists") Icon = PlaylistFill;
-
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => setActiveFilter(key)}
-                          className={`
-                            relative flex items-center gap-[7px] px-[13px] py-[7px] rounded-[6px] text-[13.5px] font-normal transition-colors border-none bg-transparent cursor-pointer select-none shrink-0
-                            ${
-                              isActive
-                                ? "text-text-primary font-medium"
-                                : "text-text-secondary hover:text-text-primary hover:bg-border-alpha-14"
-                            }
-                          `}
-                          style={{
-                            fontFamily: "var(--font-inter), sans-serif",
-                            lineHeight: "1.2",
-                          }}
-                        >
-                          {isActive && (
-                            <motion.div
-                              layoutId="activeFilterPill"
-                              className="absolute inset-0 rounded-[6px] bg-border-alpha-14 pointer-events-none z-0"
-                              transition={{
-                                type: "spring",
-                                stiffness: 450,
-                                damping: 35,
-                              }}
-                            />
-                          )}
-                          <span className="relative z-[1] flex items-center gap-[7px]">
-                            <Icon size={15} />
-                            <span>{label}</span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="relative flex-1 min-h-0 overflow-hidden">
-                    <AnimatePresence mode="wait">
-                      {isSearchEmpty ? (
-                        <motion.div
-                          key="search-empty"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.08 }}
-                          className="flex h-full flex-col items-center justify-center gap-[6px] px-[20px] text-center"
-                        >
-                          <p
-                            className="m-0 text-[14px] text-text-primary font-medium"
-                            style={{
-                              fontFamily: "var(--font-inter), sans-serif",
-                            }}
-                          >
-                            {t("common.no_results")}
-                          </p>
-                          <p
-                            className="m-0 text-[12px] text-text-tertiary"
-                            style={{
-                              fontFamily: "var(--font-inter), sans-serif",
-                            }}
-                          >
-                            {t("common.try_another_search")}
-                          </p>
-                        </motion.div>
-                      ) : searchResults.length > 0 ? (
-                        <motion.div
-                          key={`search-results-${activeFilter}`}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.08 }}
-                          className="h-full w-full"
-                        >
-                          <SearchResultsList
-                            items={searchResults}
-                            isArtistSearchFilter={isArtistSearchFilter}
-                            isPlaylistSearchFilter={isPlaylistSearchFilter}
-                            onPlayFromSearch={handlePlayFromSearch}
-                            onNavigateItem={handleNavigateItem}
-                            onScroll={updateSearchMask}
-                            scrollRef={searchScrollRef}
-                            maskStyle={{
-                              WebkitMaskImage: searchScrollMask,
-                              maskImage: searchScrollMask,
-                            }}
-                            partialWarning={partialWarning}
-                          />
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
-                  </div>
-                </motion.div>
-              ) : historyItems.length > 0 ? (
-                <motion.div
-                  key="search-history-island"
-                  initial={{ opacity: 0, y: -6, scale: 0.99 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.99 }}
-                  transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-[min(660px,calc(100vw-72px))] mt-[8px] max-h-[480px] h-auto rounded-[8px] pointer-events-auto flex flex-col overflow-hidden bg-bg-panel/95 border border-border-primary/50 backdrop-blur-2xl"
-                >
-                  <SearchHistoryList
-                    onSelectQuery={handleSelectHistoryQuery}
-                    onPlayTrack={handlePlayFromSearch}
-                    onNavigateItem={handleNavigateItem}
-                    onScroll={updateSearchMask}
-                    scrollRef={searchScrollRef}
-                    maskStyle={{
-                      WebkitMaskImage: searchScrollMask,
-                      maskImage: searchScrollMask,
-                    }}
-                  />
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      <SearchOverlay
+        searchOpen={searchOpen}
+        searchPopupRef={searchPopupRef}
+        searchInputRef={searchInputRef}
+        searchScrollRef={searchScrollRef}
+        leftOffset={currentSidebarWidth + SHELL_EDGE_GAP}
+        edgeGap={SHELL_EDGE_GAP}
+        searchLoading={searchLoading}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        onSubmitSearch={submitSearchQuery}
+        onRunSearchNow={runSearchNow}
+        hasSearchQuery={hasSearchQuery}
+        filterKeys={filterKeys}
+        filterLabels={filterLabels}
+        activeFilter={activeFilter}
+        onSelectFilter={setActiveFilter}
+        isSearchEmpty={isSearchEmpty}
+        searchResults={searchResults}
+        isArtistSearchFilter={isArtistSearchFilter}
+        isPlaylistSearchFilter={isPlaylistSearchFilter}
+        onPlayFromSearch={handlePlayFromSearch}
+        onNavigateItem={handleNavigateItem}
+        onScrollMaskUpdate={updateSearchMask}
+        searchScrollMask={searchScrollMask}
+        partialWarning={partialWarning}
+        historyItems={historyItems}
+        onSelectHistoryQuery={handleSelectHistoryQuery}
+        onCloseSearch={closeSearch}
+      />
 
       <AddToPlaylistModal />
       <AddToLibraryModal />
@@ -1130,10 +931,21 @@ export default function AppFrame({ children }: AppFrameProps) {
       <ImportLikesModal />
       <CreatePlaylistModal />
       <ImportReviewModal />
-      <SettingsModal />
-      <StatsModal open={statsOpen} onClose={closeStats} />
-      <AudioVisualizerModal open={zenVisualizerOpen} onClose={closeZenVisualizer} />
-      <EqualizerModal open={equalizerOpen} onClose={closeEqualizer} />
+      {statsOpen && (
+        <Suspense fallback={null}>
+          <StatsModal open={statsOpen} onClose={closeStats} />
+        </Suspense>
+      )}
+      {zenVisualizerOpen && (
+        <Suspense fallback={null}>
+          <AudioVisualizerModal open={zenVisualizerOpen} onClose={closeZenVisualizer} />
+        </Suspense>
+      )}
+      {equalizerOpen && (
+        <Suspense fallback={null}>
+          <EqualizerModal open={equalizerOpen} onClose={closeEqualizer} />
+        </Suspense>
+      )}
       <UpdateModal />
       <UpdateToastBridge />
       <WindowControls

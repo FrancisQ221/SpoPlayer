@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, memo, Suspense } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import PlaylistPageSkeleton from "./PlaylistPageSkeleton";
-import { useToast, ReorderDropPlaceholder, FloatingDragCard, EntitySidebar, SIDEBAR_TITLE_CLASS, SIDEBAR_SUBTITLE_CLASS } from "@/shared/ui";
+import { useToast, ReorderDropPlaceholder, FloatingDragCard, EntitySidebar, SIDEBAR_TITLE_CLASS, SIDEBAR_SUBTITLE_CLASS, BatchActionBar, useTrackSelection } from "@/shared/ui";
 import {
   AddLine,
   PlayFill,
@@ -37,7 +37,8 @@ import { playerEngine } from "@/features/player";
 import type { Track } from "@/shared/types";
 import { useTranslation } from "@/languages";
 import { api } from "@/shared/api";
-import { useIsContentTransparent } from "@/features/settings/store/customizationStore";
+import { useIsContentTransparent, useCustomizationStore } from "@/features/settings/store/customizationStore";
+import { useCoverDominantColor } from "@/shared/lib/coverColor";
 import {
   useTrackSearch,
   useTrackSearchButtonLabel,
@@ -55,6 +56,9 @@ interface TrackItemProps {
   showReorderHandle?: boolean;
   onGrabStart?: (e: React.PointerEvent<HTMLDivElement>) => void;
   highlight?: string;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (e: React.MouseEvent) => void;
 }
 
 const TrackItem = memo(function TrackItem({
@@ -67,6 +71,9 @@ const TrackItem = memo(function TrackItem({
   showReorderHandle,
   onGrabStart,
   highlight,
+  selectable,
+  selected,
+  onToggleSelect,
 }: TrackItemProps) {
   const handlePlay = useCallback(() => {
     if (typeof window !== "undefined" && window.__spoplayerWasDragging) return;
@@ -94,6 +101,9 @@ const TrackItem = memo(function TrackItem({
         showReorderHandle={showReorderHandle}
         onGrabStart={onGrabStart}
         highlight={highlight}
+        selectable={selectable}
+        selected={selected}
+        onToggleSelect={onToggleSelect}
         duration={
           track.durationMs
             ? `${Math.floor(track.durationMs / 60000)}:${String(
@@ -118,6 +128,7 @@ function LibraryPlaylistContent() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   const hasCustomBg = useIsContentTransparent();
+  const lowPowerVisuals = useCustomizationStore((s) => s.lowPowerVisuals);
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
@@ -136,6 +147,10 @@ function LibraryPlaylistContent() {
   );
 
   const isLoading = isLikesMode ? likesLoading : playlistLoading;
+  const editorialCoverCandidate = isLikesMode ? likesData?.tracks?.[0]?.coverUrl ?? null : playlistDetail?.coverUrl ?? null;
+  const editorialGlow = useCoverDominantColor(
+    !lowPowerVisuals && !hasCustomBg ? editorialCoverCandidate : null,
+  );
 
   const viewData = (() => {
     if (isLikesMode) {
@@ -203,6 +218,8 @@ function LibraryPlaylistContent() {
   const currentTracks = useMemo(() => {
     return optimisticTracks ?? viewData?.tracks ?? [];
   }, [optimisticTracks, viewData?.tracks]);
+
+  const selection = useTrackSelection(currentTracks);
 
   const search = useTrackSearch(currentTracks, id);
   const searchButtonLabel = useTrackSearchButtonLabel();
@@ -478,18 +495,43 @@ function LibraryPlaylistContent() {
 
   if (!isLoading && !viewData) {
     return (
-      <div className="h-full w-full bg-transparent flex items-center justify-center">
-        <span className="text-text-secondary">
-          {isLikesMode
-            ? t("playlist.likes_empty")
-            : t("playlist.not_found")}
-        </span>
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center gap-4 px-6 text-center select-none">
+        <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary,#00f59b)]/10 border border-[var(--accent-primary,#00f59b)]/25 flex items-center justify-center text-[var(--accent-primary,#00f59b)] shadow-[0_0_24px_rgba(0,245,155,0.12)]">
+          <PlaylistFill size={30} />
+        </div>
+        <div className="flex flex-col gap-1 max-w-[320px]">
+          <p className="m-0 text-[15px] font-semibold text-text-primary">
+            {isLikesMode ? t("playlist.likes_empty") : t("playlist.not_found")}
+          </p>
+          <p className="m-0 text-[12.5px] text-text-tertiary leading-relaxed">
+            Explora el catálogo para descubrir pistas y guardarlas aquí al instante.
+          </p>
+        </div>
+        <Button
+          variant={hasCustomBg ? "glass-primary" : "primary"}
+          onClick={() => navigate("/")}
+          className="!h-[34px] px-4 !text-[12.5px]"
+        >
+          Explorar Inicio
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-transparent">
+      {!lowPowerVisuals && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 right-0 h-[250px] transition-opacity duration-500"
+          style={{
+            opacity: editorialGlow ? 0.24 : 0.12,
+            background: editorialGlow
+              ? `radial-gradient(ellipse 75% 95% at 22% 0%, ${editorialGlow}, transparent 74%)`
+              : "radial-gradient(ellipse 65% 85% at 22% 0%, var(--accent-primary, #00f59b), transparent 74%)",
+          }}
+        />
+      )}
 
       <div className="absolute top-0 left-0 right-0 h-[56px] z-10 flex flex-row items-stretch select-none pointer-events-none">
         <div
@@ -719,6 +761,12 @@ function LibraryPlaylistContent() {
                           })()}
                         </span>
                       </div>
+                      {isAllDownloaded && currentTracks.length > 0 && (
+                        <div className="inline-flex h-[26px] items-center gap-[5px] rounded-md px-[8px] text-[11.5px] font-medium select-none bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                          <CheckFill size={12} />
+                          <span>Offline</span>
+                        </div>
+                      )}
                     </div>
                   }
                   primaryAction={
@@ -816,6 +864,24 @@ function LibraryPlaylistContent() {
                           <Search2Line size={16} />
                         </Button>
 
+                        <Button
+                          variant={hasCustomBg ? "glass-action" : "outline"}
+                          onClick={() =>
+                            selection.selectionMode
+                              ? selection.clearSelection()
+                              : selection.setSelectionMode(true)
+                          }
+                          disabled={currentTracks.length === 0}
+                          className={`!h-[36px] !w-[36px] shrink-0 !p-0 flex items-center justify-center ${
+                            selection.selectionMode
+                              ? "!border-[var(--accent-primary,#00f59b)] !text-[var(--accent-primary,#00f59b)] bg-[var(--accent-primary,#00f59b)]/15"
+                              : "text-text-primary"
+                          }`}
+                          title={selection.selectionMode ? "Salir de selección múltiple" : "Seleccionar varias pistas (Ctrl/Shift+Clic)"}
+                        >
+                          <CheckLine size={16} />
+                        </Button>
+
                         {!isLikesMode && (
                           <DropdownMenu
                             trigger={
@@ -883,22 +949,31 @@ function LibraryPlaylistContent() {
                 style={{ willChange: "scroll-position" }}
               >
               {currentTracks.length === 0 ? (
-                <div className="flex min-h-[50vh] flex-col items-center justify-center gap-[12px] text-center">
-                  <PlaylistFill size={40} className="text-border-alpha-33" />
-                  <div className="flex flex-col gap-[4px]">
+                <div className="flex min-h-[52vh] flex-col items-center justify-center gap-[14px] px-6 text-center select-none">
+                  <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary,#00f59b)]/10 border border-[var(--accent-primary,#00f59b)]/25 flex items-center justify-center text-[var(--accent-primary,#00f59b)] shadow-[0_0_24px_rgba(0,245,155,0.12)]">
+                    <PlaylistFill size={30} />
+                  </div>
+                  <div className="flex flex-col gap-[5px] max-w-[320px]">
                     <p
-                      className="m-0 text-[15px] font-[500] text-text-primary"
+                      className="m-0 text-[15px] font-[600] text-text-primary"
                       style={{ fontFamily: "var(--font-inter), sans-serif" }}
                     >
                       {t("playlist.empty_title")}
                     </p>
                     <p
-                      className="m-0 text-[13px] text-text-tertiary"
+                      className="m-0 text-[13px] text-text-tertiary leading-relaxed"
                       style={{ fontFamily: "var(--font-inter), sans-serif" }}
                     >
                       {t("playlist.empty_subtitle")}
                     </p>
                   </div>
+                  <Button
+                    variant={hasCustomBg ? "glass-primary" : "primary"}
+                    onClick={() => navigate("/")}
+                    className="!h-[34px] px-4 !text-[12.5px]"
+                  >
+                    Descubrir música en Inicio
+                  </Button>
                 </div>
               ) : search.matches && search.matches.length === 0 ? (
                 <TrackSearchEmpty query={search.activeQuery} onClear={() => search.setQuery("")} />
@@ -963,6 +1038,9 @@ function LibraryPlaylistContent() {
                       allTracks={currentTracks}
                       showReorderHandle={canReorder}
                       highlight={search.activeQuery || undefined}
+                      selectable={selection.selectionMode}
+                      selected={selection.selectedIds.has(track.id)}
+                      onToggleSelect={(e) => selection.toggleTrackSelection(track.id, index, e.shiftKey)}
                       onGrabStart={
                         canReorder && !isDragging
                           ? (e) => handleCardGrab(index, track, e)
@@ -1034,6 +1112,14 @@ function LibraryPlaylistContent() {
           </div>
         )}
       </div>
+
+      <BatchActionBar
+        selectedTracks={selection.selectedTracks}
+        totalCount={currentTracks.length}
+        contextTitle={viewData?.title || "Playlist"}
+        onSelectAll={selection.selectAll}
+        onClear={selection.clearSelection}
+      />
     </div>
   );
 }

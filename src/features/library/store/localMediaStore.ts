@@ -28,7 +28,7 @@ export const useLocalMediaStore = create<LocalMediaState>()(
       searchQuery: "",
 
       init: async () => {
-        const electron = (window as any).spoplayer;
+        const electron = window.spoplayerElectron || (window as any).spoplayer;
         if (!electron?.scanLocalMusic) return;
 
         let currentFolders = get().folders;
@@ -48,10 +48,20 @@ export const useLocalMediaStore = create<LocalMediaState>()(
       },
 
       scan: async () => {
-        const electron = (window as any).spoplayer;
+        const electron = window.spoplayerElectron || (window as any).spoplayer;
         if (!electron?.scanLocalMusic) return;
 
-        const folders = get().folders;
+        let folders = get().folders;
+        if (!folders || folders.length === 0) {
+          try {
+            const defaults = await electron.getDefaultMusicFolders?.();
+            if (Array.isArray(defaults) && defaults.length > 0) {
+              folders = defaults;
+              set({ folders: defaults });
+            }
+          } catch {}
+        }
+
         set({ isScanning: true });
 
         try {
@@ -84,6 +94,10 @@ export const useLocalMediaStore = create<LocalMediaState>()(
                 description: `${formattedTracks.length} canciones encontradas`,
               },
             );
+          } else {
+            showToast("No se encontraron canciones", "info", {
+              description: "Añade una carpeta con archivos MP3, FLAC, WAV o M4A",
+            });
           }
         } catch (err: any) {
           set({ isScanning: false });
@@ -94,7 +108,7 @@ export const useLocalMediaStore = create<LocalMediaState>()(
       },
 
       addFolder: async () => {
-        const electron = (window as any).spoplayer;
+        const electron = window.spoplayerElectron || (window as any).spoplayer;
         if (!electron?.pickMusicFolder) return;
 
         try {
@@ -126,7 +140,7 @@ export const useLocalMediaStore = create<LocalMediaState>()(
       setSearchQuery: (searchQuery: string) => set({ searchQuery }),
 
       openFileInFolder: async (filePath: string) => {
-        const electron = (window as any).spoplayer;
+        const electron = window.spoplayerElectron || (window as any).spoplayer;
         if (!electron?.openLocalFileInFolder) return;
         try {
           await electron.openLocalFileInFolder(filePath);

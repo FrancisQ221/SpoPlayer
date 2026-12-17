@@ -11,6 +11,7 @@ import type { Track } from "@/shared/types";
 import ArtistLink from "@/features/artist/ui/ArtistLink";
 import CoverImage from "@/features/covers/ui/CoverImage";
 import ExplicitBadge from "@/shared/ui/ExplicitBadge";
+import { useCustomizationStore } from "@/features/settings/store/customizationStore";
 import { useTranslation } from "@/languages";
 import { PlayFill } from "@mingcute/react";
 
@@ -511,6 +512,9 @@ function PopularTracksSection({
   headingMarginTop = "mt-[22px]",
   rowClassName = "",
 }: PopularTracksSectionProps) {
+  const uiDensity = useCustomizationStore((s) => s.uiDensity);
+  const isCompact = uiDensity === "compact";
+
   return (
     <div className="flex flex-col">
       <div className={`${headingMarginTop} px-8 flex items-center justify-between`}>
@@ -518,7 +522,7 @@ function PopularTracksSection({
           <div className="flex items-center gap-2.5">
             {icon && <div className="flex items-center shrink-0">{icon}</div>}
             <h2
-              className="text-text-primary text-[21px] font-semibold m-0 leading-tight tracking-tight"
+              className={`text-text-primary ${isCompact ? "text-[18px]" : "text-[21px]"} font-semibold m-0 leading-tight tracking-tight`}
               style={{ fontFamily: "var(--font-inter), sans-serif" }}
             >
               {title}
@@ -534,7 +538,7 @@ function PopularTracksSection({
       </div>
 
       <ScrollableRow
-        className={`flex gap-[28px] pl-8 pr-8 mt-[12px] overflow-x-auto pb-[2px] ${rowClassName}`}
+        className={`flex ${isCompact ? "gap-[16px] mt-[8px]" : "gap-[28px] mt-[12px]"} pl-8 pr-8 overflow-x-auto pb-[2px] ${rowClassName}`}
       >
         {items.map((item, index) => (
           <PopularItemCard

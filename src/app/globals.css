@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 :root {
   --bg-canvas: #e4e4e7;
@@ -31,72 +31,78 @@
   --btn-primary-bg: #18181b; 
   --btn-primary-text: #ffffff; 
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --radius-2xl: 14px;
-  --radius-3xl: 16px;
-  --radius-4xl: 10px;
-  --radius-5xl: 12px;
+  --radius-value-xs: 4px;
+  --radius-value-sm: 6px;
+  --radius-value-md: 8px;
+  --radius-value-lg: 10px;
+  --radius-value-xl: 12px;
+  --radius-value-2xl: 14px;
+  --radius-value-3xl: 16px;
+  --radius-value-4xl: 10px;
+  --radius-value-5xl: 12px;
+
+  --font-inter: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-garamond: "EB Garamond", Georgia, serif;
+  --font-manrope: "Manrope", "Inter", sans-serif;
+  --font-space-mono: "Space Mono", "Geist Mono", monospace;
+  --font-geist-mono: "Space Mono", "Geist Mono", ui-monospace, monospace;
 }
 
 :root[data-theme="light"], :root.light {
-  --bg-canvas: #e4e4e7;
+  --bg-canvas: #f2ece4;
   --bg-surface: #ffffff;
-  --bg-primary: #f5f5f7; 
-  --bg-elevated: #e6e6eb; 
-  --bg-panel: #dedee3; 
-  --bg-overlay: rgba(245, 245, 247, 0.96);
-  --bg-toolbox: rgba(0, 0, 0, 0.04);
-  --bg-toolbox-active: rgba(0, 0, 0, 0.08);
-  --border-toolbox-divider: rgba(0, 0, 0, 0.10);
+  --bg-primary: #faf6f0; 
+  --bg-elevated: #ede5da; 
+  --bg-panel: #e3d9cb; 
+  --bg-overlay: rgba(250, 246, 240, 0.96);
+  --bg-toolbox: rgba(80, 69, 59, 0.05);
+  --bg-toolbox-active: rgba(212, 163, 115, 0.20);
+  --border-toolbox-divider: rgba(80, 69, 59, 0.12);
   
-  --border-primary: #e4e4e7; 
-  --border-secondary: #d4d4d8; 
-  --border-tertiary: #a1a1aa; 
-  --border-white-alpha-14: rgba(0, 0, 0, 0.06); 
-  --border-white-alpha-33: rgba(0, 0, 0, 0.14); 
+  --border-primary: #e5dacd; 
+  --border-secondary: #d4c5b3; 
+  --border-tertiary: #b09e88; 
+  --border-white-alpha-14: rgba(212, 163, 115, 0.14); 
+  --border-white-alpha-33: rgba(212, 163, 115, 0.28); 
 
-  --text-primary: #18181b; 
-  --text-secondary: rgba(0, 0, 0, 0.65); 
-  --text-tertiary: rgba(0, 0, 0, 0.45); 
+  --text-primary: #1e1b18; 
+  --text-secondary: rgba(30, 27, 24, 0.72); 
+  --text-tertiary: rgba(30, 27, 24, 0.48); 
 
-  --accent-primary: #ff3b3b; 
-  --accent-secondary: #ff5c5c;
-  --accent-tertiary: #ff7d7d;
+  --accent-primary: #c28854; 
+  --accent-secondary: #d4a373;
+  --accent-tertiary: #e6c594;
   --accent-warning: #d97706; 
   
-  --btn-primary-bg: #18181b; 
+  --btn-primary-bg: #2a221a; 
   --btn-primary-text: #ffffff; 
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(.light) {
-    --bg-canvas: #080c0a;
-    --bg-surface: #0e1612;
-    --bg-primary: #080c0a;
-    --bg-elevated: #14201a;
-    --bg-panel: #1a2922;
-    --bg-overlay: rgba(8, 12, 10, 0.96);
+    --bg-canvas: #0b0d0e;
+    --bg-surface: #121417;
+    --bg-primary: #0e1012;
+    --bg-elevated: #171a1e;
+    --bg-panel: #1c2025;
+    --bg-overlay: rgba(12, 14, 17, 0.96);
     --bg-toolbox: rgba(255, 255, 255, 0.05);
-    --bg-toolbox-active: rgba(0, 245, 155, 0.15);
+    --bg-toolbox-active: rgba(0, 245, 155, 0.16);
     --border-toolbox-divider: rgba(255, 255, 255, 0.10);
 
-    --border-primary: #1a2922;
-    --border-secondary: #24382f;
-    --border-tertiary: #111a15;
-    --border-white-alpha-14: rgba(0, 245, 155, 0.12);
-    --border-white-alpha-33: rgba(0, 245, 155, 0.28);
+    --border-primary: #22262b;
+    --border-secondary: #2d3239;
+    --border-tertiary: #171a1e;
+    --border-white-alpha-14: rgba(0, 245, 155, 0.14);
+    --border-white-alpha-33: rgba(0, 245, 155, 0.30);
 
-    --text-primary: #f0f7f3;
-    --text-secondary: rgba(240, 247, 243, 0.75);
-    --text-tertiary: rgba(240, 247, 243, 0.48);
+    --text-primary: #f4f7f5;
+    --text-secondary: rgba(244, 247, 245, 0.72);
+    --text-tertiary: rgba(244, 247, 245, 0.45);
 
     --accent-primary: #00f59b;
     --accent-secondary: #39ffb4;
-    --accent-tertiary: #80ffd0;
+    --accent-tertiary: #8effd4;
     --accent-warning: #ffb84d;
 
     --btn-primary-bg: #00f59b;
@@ -105,33 +111,57 @@
 }
 
 :root[data-theme="dark"], :root.dark, [data-theme="dark"], .dark {
-  --bg-canvas: #080c0a;
-  --bg-surface: #0e1612;
-  --bg-primary: #080c0a;
-  --bg-elevated: #14201a;
-  --bg-panel: #1a2922;
-  --bg-overlay: rgba(8, 12, 10, 0.96);
+  --bg-canvas: #0b0d0e;
+  --bg-surface: #121417;
+  --bg-primary: #0e1012;
+  --bg-elevated: #171a1e;
+  --bg-panel: #1c2025;
+  --bg-overlay: rgba(12, 14, 17, 0.96);
   --bg-toolbox: rgba(255, 255, 255, 0.05);
-  --bg-toolbox-active: rgba(0, 245, 155, 0.15);
+  --bg-toolbox-active: rgba(0, 245, 155, 0.16);
   --border-toolbox-divider: rgba(255, 255, 255, 0.10);
 
-  --border-primary: #1a2922;
-  --border-secondary: #24382f;
-  --border-tertiary: #111a15;
-  --border-white-alpha-14: rgba(0, 245, 155, 0.12);
-  --border-white-alpha-33: rgba(0, 245, 155, 0.28);
+  --border-primary: #22262b;
+  --border-secondary: #2d3239;
+  --border-tertiary: #171a1e;
+  --border-white-alpha-14: rgba(0, 245, 155, 0.14);
+  --border-white-alpha-33: rgba(0, 245, 155, 0.30);
 
-  --text-primary: #f0f7f3;
-  --text-secondary: rgba(240, 247, 243, 0.75);
-  --text-tertiary: rgba(240, 247, 243, 0.48);
+  --text-primary: #f4f7f5;
+  --text-secondary: rgba(244, 247, 245, 0.72);
+  --text-tertiary: rgba(244, 247, 245, 0.45);
 
   --accent-primary: #00f59b;
   --accent-secondary: #39ffb4;
-  --accent-tertiary: #80ffd0;
+  --accent-tertiary: #8effd4;
   --accent-warning: #ffb84d;
 
   --btn-primary-bg: #00f59b;
   --btn-primary-text: #05120a;
+}
+
+:root[data-dark-tone="oled"][data-theme="dark"],
+:root[data-dark-tone="oled"].dark {
+  --bg-canvas: #000000;
+  --bg-surface: #070709;
+  --bg-primary: #020203;
+  --bg-elevated: #0d0e11;
+  --bg-panel: #121418;
+  --bg-overlay: rgba(0, 0, 0, 0.98);
+  --border-primary: #17191e;
+  --border-secondary: #22252c;
+}
+
+:root[data-dark-tone="slate"][data-theme="dark"],
+:root[data-dark-tone="slate"].dark {
+  --bg-canvas: #12161c;
+  --bg-surface: #181d24;
+  --bg-primary: #151a21;
+  --bg-elevated: #1f2630;
+  --bg-panel: #262e3a;
+  --bg-overlay: rgba(20, 25, 32, 0.96);
+  --border-primary: #2a3340;
+  --border-secondary: #374352;
 }
 
 @theme inline {
@@ -163,18 +193,21 @@
   --color-btn-primary-bg: var(--btn-primary-bg);
   --color-btn-primary-text: var(--btn-primary-text);
 
-  --radius-xs: var(--radius-xs);
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-  --radius-2xl: var(--radius-2xl);
-  --radius-3xl: var(--radius-3xl);
-  --radius-4xl: var(--radius-4xl);
-  --radius-5xl: var(--radius-5xl);
+  --radius-xs: var(--radius-value-xs);
+  --radius-sm: var(--radius-value-sm);
+  --radius-md: var(--radius-value-md);
+  --radius-lg: var(--radius-value-lg);
+  --radius-xl: var(--radius-value-xl);
+  --radius-2xl: var(--radius-value-2xl);
+  --radius-3xl: var(--radius-value-3xl);
+  --radius-4xl: var(--radius-value-4xl);
+  --radius-5xl: var(--radius-value-5xl);
 
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
+  --font-garamond: var(--font-garamond);
+  --font-manrope: var(--font-manrope);
+  --font-space-mono: var(--font-space-mono);
 }
 
 html, body {
@@ -189,7 +222,7 @@ html, body {
 
 ::selection {
   background: var(--accent-primary, #00f59b);
-  color: #05120a;
+  color: var(--btn-primary-text, #05120a);
 }
 
 /* Modern Sleek Scrollbars */
@@ -210,22 +243,27 @@ html, body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-primary, #00f59b);
-  box-shadow: 0 0 10px var(--accent-primary, #00f59b);
+  box-shadow: 0 0 10px var(--theme-glow-sm, rgba(0, 245, 155, 0.45));
 }
 
 :root[data-theme="light"] ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.16);
+  background: rgba(80, 69, 59, 0.18);
 }
 
 :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-primary, #ff3b3b);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.18);
+  background: var(--accent-primary, #c28854);
+  box-shadow: 0 0 8px rgba(194, 136, 84, 0.35);
 }
 
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
   user-select: none;
+}
+
+:root[data-theme="light"] *,
+:root.light * {
+  scrollbar-color: rgba(0, 0, 0, 0.16) transparent;
 }
 
 input,
@@ -242,7 +280,6 @@ input::-ms-clear {
 
 img {
   -webkit-user-drag: none;
-  user-drag: none;
 }
 
 /* linux window drag (useWindowDrag): the compositor moves the window, so the
@@ -344,7 +381,7 @@ button.apple-glass-action:hover,
   color: #000000 !important;
 }
 
-/* â”€â”€ SpoPlayer Signature Design System â”€â”€ */
+/* SpoPlayer Signature Design System */
 .spoplayer-glow {
   box-shadow: 0 0 24px -4px var(--accent-primary, #00f59b);
 }
@@ -355,17 +392,17 @@ button.apple-glass-action:hover,
   text-shadow: 0 0 14px var(--accent-primary, #00f59b);
 }
 .spoplayer-glass-surface {
-  background: rgba(14, 22, 18, 0.75);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(0, 245, 155, 0.12);
+  background: rgba(14, 16, 18, 0.82);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--border-white-alpha-14, rgba(0, 245, 155, 0.14));
 }
 .spoplayer-glass-panel {
-  background: rgba(14, 22, 18, 0.85);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: rgba(14, 16, 18, 0.88);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 .spoplayer-press {
   transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.12s ease;
@@ -380,9 +417,9 @@ button.apple-glass-action:hover,
   transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .spoplayer-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(0, 245, 155, 0.35);
-  box-shadow: 0 8px 32px -8px rgba(0, 245, 155, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--theme-border-hover, rgba(0, 245, 155, 0.38));
+  box-shadow: 0 8px 32px -8px var(--theme-glow-sm, rgba(0, 245, 155, 0.20));
   transform: translateY(-2px);
 }
 .spoplayer-active-indicator {
@@ -440,6 +477,26 @@ button.apple-glass-action:hover,
 
 .lyric-dot-anim {
   animation: lyric-dot 0.8s ease-in-out infinite;
+}
+
+@keyframes cosmos-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cosmos-orbit-spinning {
+  animation: cosmos-orbit-spin 24s linear infinite;
+  will-change: transform;
+}
+
+.cosmos-orbit-paused {
+  animation: cosmos-orbit-spin 24s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
 }
 
 .lyric-line {
@@ -503,9 +560,9 @@ button.apple-glass-action:hover,
   background: linear-gradient(
     90deg,
     transparent 0%,
-    var(--border-white-alpha-14) 35%,
-    var(--border-white-alpha-33) 50%,
-    var(--border-white-alpha-14) 65%,
+    color-mix(in srgb, var(--accent-primary, #00f59b) 12%, transparent) 35%,
+    color-mix(in srgb, var(--accent-primary, #00f59b) 24%, transparent) 50%,
+    color-mix(in srgb, var(--accent-primary, #00f59b) 12%, transparent) 65%,
     transparent 100%
   );
   animation: skeleton-sweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
@@ -534,6 +591,10 @@ button.apple-glass-action:hover,
     animation: none;
     display: none;
   }
+  .spoplayer-eq-bar {
+    animation: none;
+    height: 7px;
+  }
 }
 
 body[data-edge-to-edge="true"] {
@@ -543,5 +604,1406 @@ body[data-edge-to-edge="true"] {
 /* window controls after minimize: no stale hover highlight (see WindowControls) */
 html[data-hover-reset] [data-window-controls] button:hover {
   background-color: transparent !important;
+}
+
+/* Custom traffic-light window controls */
+.wc-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+  flex-shrink: 0;
+  outline: none;
+}
+.wc-btn:active { transform: scale(0.88); }
+.wc-btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+.wc-group:not(:hover) .wc-btn-icon { opacity: 0; }
+.wc-btn-icon {
+  opacity: 1;
+  transition: opacity 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.75);
+  line-height: 0;
+}
+
+.wc-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+}
+
+.wc-close {
+  background: #ff5f57;
+  box-shadow: 0 1px 3px rgba(255, 95, 87, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.wc-minimize {
+  background: #febc2e;
+  box-shadow: 0 1px 3px rgba(254, 188, 46, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.wc-maximize {
+  background: #28c840;
+  box-shadow: 0 1px 3px rgba(40, 200, 64, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.wc-close:hover,
+.wc-minimize:hover,
+.wc-maximize:hover {
+  filter: brightness(1.12) saturate(1.1);
+}
+[data-hover-reset] .wc-btn {
+  filter: saturate(0.5) brightness(0.9);
+}
+
+.wc-tooltip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: rgba(20, 20, 22, 0.92);
+  color: #e8ddd0;
+  font-size: 10px;
+  font-family: Manrope, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 999;
+}
+.wc-btn:hover .wc-tooltip { opacity: 1; }
+
+/* ─── Theme Visual Effects — Shared Keyframes & Utility Classes ─────────── */
+
+/* Vinyl warm noise grain overlay */
+@keyframes vinyl-grain {
+  0%   { transform: translate(0, 0); }
+  10%  { transform: translate(-1px, 1px); }
+  20%  { transform: translate(1px, -1px); }
+  30%  { transform: translate(-2px, 0px); }
+  40%  { transform: translate(2px, 1px); }
+  50%  { transform: translate(0px, -2px); }
+  60%  { transform: translate(-1px, 2px); }
+  70%  { transform: translate(1px, 0px); }
+  80%  { transform: translate(-2px, -1px); }
+  90%  { transform: translate(2px, -2px); }
+  100% { transform: translate(0, 0); }
+}
+.vinyl-grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+  animation: vinyl-grain 0.5s steps(1) infinite;
+  z-index: 10;
+}
+
+/* Vinyl groove concentric rings overlay */
+.vinyl-groove-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0px,
+      transparent 3px,
+      rgba(255,255,255,0.025) 3px,
+      rgba(255,255,255,0.025) 3.5px
+    );
+  z-index: 2;
+}
+
+/* Warm vignette border glow */
+.vinyl-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 60px rgba(249, 115, 22, 0.08), inset 0 0 120px rgba(234, 88, 12, 0.04);
+  z-index: 3;
+}
+
+/* Vinyl shimmer on cover */
+@keyframes vinyl-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.vinyl-cover-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, rgba(251,146,60,0.18) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: vinyl-shimmer 3.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ─── Cosmos: Star field + orbital satellite ───────────────────────────── */
+@keyframes cosmos-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50%       { opacity: 0.9; transform: scale(1.4); }
+}
+@keyframes cosmos-satellite {
+  from { transform: rotate(0deg) translateX(50px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(50px) rotate(-360deg); }
+}
+@keyframes cosmos-scanline {
+  0%   { top: -4px; opacity: 0; }
+  5%   { opacity: 0.6; }
+  95%  { opacity: 0.6; }
+  100% { top: calc(100% + 4px); opacity: 0; }
+}
+.cosmos-scanline {
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(96,165,250,0.5), transparent);
+  pointer-events: none;
+  animation: cosmos-scanline 8s linear infinite;
+  z-index: 20;
+}
+.cosmos-star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: cosmos-twinkle var(--duration, 3s) var(--delay, 0s) ease-in-out infinite;
+}
+.cosmos-satellite-dot {
+  position: absolute;
+  top: 50%; left: 50%;
+  margin: -2px 0 0 -2px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #93c5fd, #3b82f6);
+  box-shadow: 0 0 6px 2px rgba(96,165,250,0.6);
+  animation: cosmos-satellite 12s linear infinite;
+  pointer-events: none;
+}
+
+/* ─── Nébula: floating blobs + iridescent border ──────────────────────── */
+@keyframes nebula-float-a {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33%       { transform: translate(8px, -6px) scale(1.05); }
+  66%       { transform: translate(-5px, 4px) scale(0.97); }
+}
+@keyframes nebula-float-b {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  40%       { transform: translate(-7px, 5px) scale(1.03); }
+  70%       { transform: translate(6px, -4px) scale(0.98); }
+}
+@keyframes nebula-iridescent {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.nebula-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(32px);
+  pointer-events: none;
+}
+.nebula-blob-a {
+  animation: nebula-float-a 18s ease-in-out infinite;
+}
+.nebula-blob-b {
+  animation: nebula-float-b 24s ease-in-out infinite;
+}
+.nebula-iridescent-border {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #8b5cf6, #c084fc, #7c3aed, #a855f7, #8b5cf6);
+  background-size: 300% 300%;
+  animation: nebula-iridescent 4s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.6;
+}
+@keyframes nebula-title-pulse {
+  0%, 100% { text-shadow: 0 0 8px rgba(167,139,250,0.4); }
+  50%       { text-shadow: 0 0 20px rgba(167,139,250,0.7), 0 0 40px rgba(139,92,246,0.3); }
+}
+.nebula-title-glow {
+  animation: nebula-title-pulse 3s ease-in-out infinite;
+}
+
+/* ─── Initial D: halftone + scanlines + speed lines ───────────────────── */
+.initiald-halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+  background-size: 6px 6px;
+  opacity: 0.4;
+  z-index: 2;
+}
+.initiald-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,0.025) 2px,
+    rgba(255,255,255,0.025) 3px
+  );
+  z-index: 3;
+}
+@keyframes initiald-speedline {
+  0%   { opacity: 0; transform: scaleX(0); transform-origin: right; }
+  10%  { opacity: 1; }
+  80%  { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+.initiald-track-num {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 72px;
+  font-weight: 900;
+  font-family: "Space Mono", monospace;
+  color: rgba(255,255,255,0.04);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -4px;
+}
+
+/* ─── Neo Tokyo: sakura petals + neon flicker + rain lines ────────────── */
+@keyframes sakura-fall {
+  0%   { transform: translateY(-20px) translateX(0px) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.7; }
+  85%  { opacity: 0.5; }
+  100% { transform: translateY(100px) translateX(var(--drift, 15px)) rotate(var(--rot, 180deg)); opacity: 0; }
+}
+@keyframes neon-flicker {
+  0%, 90%, 92%, 94%, 100% { opacity: 1; }
+  91%, 93% { opacity: 0.1; }
+}
+@keyframes rain-line {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  10%  { opacity: 0.3; }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(400%); opacity: 0; }
+}
+.neotokyo-petal {
+  position: absolute;
+  pointer-events: none;
+  animation: sakura-fall var(--dur, 6s) var(--delay, 0s) linear infinite;
+  z-index: 5;
+}
+.neotokyo-neon-flicker {
+  animation: neon-flicker 8s ease-in-out infinite;
+}
+.neotokyo-rain-line {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(200,155,182,0.35), transparent);
+  pointer-events: none;
+  animation: rain-line var(--dur, 4s) var(--delay, 0s) linear infinite;
+}
+
+/* ─── Advanced Visual Enhancements for Player Themes ──────────────────────── */
+
+/* 1. Nocturne Vinyl: VU Meters & Brass/Strobe details */
+@keyframes vu-needle-l {
+  0%   { transform: rotate(-24deg); }
+  25%  { transform: rotate(2deg); }
+  45%  { transform: rotate(-10deg); }
+  65%  { transform: rotate(14deg); }
+  85%  { transform: rotate(-2deg); }
+  100% { transform: rotate(-24deg); }
+}
+@keyframes vu-needle-r {
+  0%   { transform: rotate(-28deg); }
+  20%  { transform: rotate(-4deg); }
+  50%  { transform: rotate(10deg); }
+  75%  { transform: rotate(-12deg); }
+  90%  { transform: rotate(6deg); }
+  100% { transform: rotate(-28deg); }
+}
+.vu-meter-needle-l {
+  transform-origin: 50% 92%;
+  animation: vu-needle-l 1.8s ease-in-out infinite;
+}
+.vu-meter-needle-r {
+  transform-origin: 50% 92%;
+  animation: vu-needle-r 2.2s ease-in-out infinite;
+}
+.vu-meter-needle-idle {
+  transform-origin: 50% 92%;
+  transform: rotate(-30deg);
+  transition: transform 0.6s ease;
+}
+@keyframes vinyl-strobe {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.9); }
+}
+.vinyl-strobe-dot {
+  animation: vinyl-strobe 0.16s ease-in-out infinite;
+}
+
+/* 2. Cosmos: HUD, Anamorphic Flare, Constellations & Planetary Orbit */
+@keyframes cosmos-hud-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.cosmos-hud-beacon {
+  animation: cosmos-hud-blink 1.4s ease-in-out infinite;
+}
+@keyframes cosmos-flare-glide {
+  0% { transform: translateX(-150%) scaleX(0.5); opacity: 0; }
+  40% { opacity: 0.55; }
+  60% { opacity: 0.55; }
+  100% { transform: translateX(250%) scaleX(1.2); opacity: 0; }
+}
+.cosmos-anamorphic-flare {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, #38bdf8, transparent);
+  box-shadow: 0 0 14px 3px rgba(56, 189, 248, 0.7);
+  pointer-events: none;
+  animation: cosmos-flare-glide 7s ease-in-out infinite;
+  z-index: 10;
+}
+@keyframes cosmos-orbit-tilted {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.cosmos-planetary-ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+  pointer-events: none;
+  transform: scaleY(0.42) rotate(-18deg);
+}
+
+/* 3. Nébula: Bioluminescent Motes, Chromatic Aberration & Aurora Wave */
+@keyframes nebula-mote-rise {
+  0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+  25% { opacity: 0.8; }
+  75% { opacity: 0.6; }
+  100% { transform: translateY(-160px) translateX(var(--drift, 15px)) scale(1.1); opacity: 0; }
+}
+.nebula-mote {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: nebula-mote-rise var(--dur, 5s) var(--delay, 0s) ease-in-out infinite;
+}
+.nebula-chromatic-glass {
+  box-shadow: -2px 0 14px -2px rgba(139, 92, 246, 0.35), 2px 0 14px -2px rgba(6, 182, 212, 0.35), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+@keyframes nebula-aurora-sweep {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.nebula-aurora-wave {
+  animation: nebula-aurora-sweep 12s linear infinite;
+}
+
+/* 4. Initial D: Tachometer Redline, Carbon Fiber, Speedlines & JDM Badges */
+.initiald-carbon-card {
+  background: repeating-linear-gradient(45deg, rgba(18, 18, 20, 0.96) 0px, rgba(18, 18, 20, 0.96) 2px, rgba(28, 28, 32, 0.96) 2px, rgba(28, 28, 32, 0.96) 4px);
+}
+@keyframes initiald-speedlines-anim {
+  0%, 100% { opacity: 0.08; transform: translateY(0); }
+  50% { opacity: 0.32; transform: translateY(-6px); }
+}
+.initiald-speedlines {
+  animation: initiald-speedlines-anim 0.25s steps(2) infinite;
+}
+@keyframes initiald-tach-pulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.4)); }
+  50% { filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.85)); }
+}
+.initiald-tach-active {
+  animation: initiald-tach-pulse 0.4s ease-in-out infinite;
+}
+
+/* 5. Neo Tokyo: Raindrops on glass, Neon tube signage & Skyline windows */
+@keyframes neotokyo-droplet-run {
+  0% { transform: translateY(-10px) scaleY(1); opacity: 0; }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.85; }
+  100% { transform: translateY(220px) scaleY(1.4); opacity: 0; }
+}
+.neotokyo-raindrop {
+  position: absolute;
+  width: 2px;
+  height: 12px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.7), rgba(200, 155, 182, 0.3));
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: neotokyo-droplet-run var(--dur, 3.5s) var(--delay, 0s) cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes neotokyo-neon-sign {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    text-shadow: 0 0 5px #ff71ce, 0 0 10px #ff71ce, 0 0 20px #ff71ce, 0 0 40px #01cdfe;
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    text-shadow: none;
+    opacity: 0.35;
+  }
+}
+.neotokyo-neon-sign-active {
+  animation: neotokyo-neon-sign 6s infinite;
+}
+@keyframes neotokyo-window-flicker {
+  0%, 100% { opacity: 0.9; }
+  35% { opacity: 0.2; }
+  70% { opacity: 0.8; }
+}
+.neotokyo-window-lit {
+  animation: neotokyo-window-flicker var(--dur, 2s) var(--delay, 0s) ease-in-out infinite;
+}
+
+/* ─── Phase 2 Visual & Interactive Enhancements per Theme ────────────────── */
+
+/* Nocturne Vinyl: Sleeve Slide, Gold Embossed Seal & Dust Overlay */
+@keyframes vinyl-sleeve-out {
+  0%   { transform: translateX(-26px) scale(0.95); opacity: 0.35; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+.vinyl-disc-slide {
+  animation: vinyl-sleeve-out 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vinyl-gold-seal {
+  background: linear-gradient(135deg, #b45309 0%, #fcd34d 45%, #d97706 70%, #fef08a 100%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.6), 0 2px 8px rgba(217,119,6,0.35);
+}
+.vinyl-dust-overlay {
+  background-image:
+    radial-gradient(rgba(255,235,205,0.45) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(255,220,180,0.28) 0.5px, transparent 0.5px);
+  background-size: 19px 19px, 31px 31px;
+  background-position: 0 0, 11px 7px;
+  mix-blend-mode: screen;
+}
+
+/* Cosmos: Orbital Radar Sweep & Observatory Rivets */
+@keyframes cosmos-radar-sweep {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.cosmos-radar-beam {
+  background: conic-gradient(from 0deg, rgba(56,189,248,0.55) 0deg, rgba(56,189,248,0.12) 45deg, transparent 85deg);
+  animation: cosmos-radar-sweep 3.2s linear infinite;
+}
+.cosmos-radar-blip {
+  animation: cosmos-hud-blink 1.6s ease-in-out infinite;
+}
+
+/* Nébula: Cursor Fluid Parallax, Prism Refraction, Zen Plasma Orb & Stardust */
+.nebula-fluid-follow {
+  transform: translate3d(calc(var(--nebula-mx, 0) * 14px), calc(var(--nebula-my, 0) * 14px), 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nebula-prism-edge {
+  background: linear-gradient(115deg, rgba(244,63,94,0.22), rgba(250,204,21,0.16), rgba(34,211,238,0.24), rgba(168,85,247,0.22));
+  filter: blur(8px);
+}
+@keyframes nebula-plasma-ripple {
+  0%   { transform: scale(0.75); opacity: 0.75; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+.nebula-plasma-wave {
+  animation: nebula-plasma-ripple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes nebula-stardust-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1.2) rotate(45deg); }
+}
+.nebula-stardust {
+  animation: nebula-stardust-twinkle var(--dur, 2.2s) var(--delay, 0s) ease-in-out infinite;
+}
+
+/* Initial D: G-Force Drift, Boost Needle, Shift Light & Manga SFX */
+@keyframes initiald-gforce-drift {
+  0%   { transform: translate(0px, 0px); }
+  25%  { transform: translate(8px, -4px); }
+  50%  { transform: translate(-9px, -2px); }
+  75%  { transform: translate(6px, 5px); }
+  100% { transform: translate(0px, 0px); }
+}
+.initiald-gforce-dot-active {
+  animation: initiald-gforce-drift 2.6s ease-in-out infinite;
+}
+@keyframes initiald-boost-needle {
+  0%   { transform: rotate(-65deg); }
+  35%  { transform: rotate(28deg); }
+  65%  { transform: rotate(45deg); }
+  85%  { transform: rotate(15deg); }
+  100% { transform: rotate(-65deg); }
+}
+.initiald-boost-active {
+  transform-origin: 50% 85%;
+  animation: initiald-boost-needle 2.2s ease-in-out infinite;
+}
+.initiald-boost-idle {
+  transform-origin: 50% 85%;
+  transform: rotate(-72deg);
+  transition: transform 0.5s ease;
+}
+@keyframes initiald-shift-flash {
+  0%, 49%  { opacity: 1; box-shadow: 0 0 10px #ef4444; }
+  50%, 100% { opacity: 0.25; box-shadow: none; }
+}
+.initiald-shift-light {
+  animation: initiald-shift-flash 0.35s linear infinite;
+}
+@keyframes initiald-manga-pop {
+  0%   { opacity: 0; transform: scale(0.6) rotate(-14deg); }
+  18%  { opacity: 1; transform: scale(1.12) rotate(-6deg); }
+  75%  { opacity: 0.95; transform: scale(1) rotate(-6deg); }
+  100% { opacity: 0; transform: scale(1.18) rotate(-3deg); }
+}
+.initiald-manga-sfx {
+  animation: initiald-manga-pop 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Neo Tokyo: Wet Puddle Reflection, Sewer Steam, Wireframe Mode, CRT Collapse & Ticker */
+@keyframes neotokyo-puddle-ripple {
+  0%, 100% { transform: scaleY(-1) skewX(0deg); opacity: 0.36; }
+  50%      { transform: scaleY(-1) skewX(3deg); opacity: 0.24; }
+}
+.neotokyo-puddle-reflect {
+  animation: neotokyo-puddle-ripple 4s ease-in-out infinite;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 85%);
+}
+@keyframes neotokyo-steam-rise {
+  0%   { transform: translateY(12px) scaleX(0.95); opacity: 0; }
+  35%  { opacity: 0.35; }
+  100% { transform: translateY(-48px) scaleX(1.25); opacity: 0; }
+}
+.neotokyo-steam {
+  animation: neotokyo-steam-rise var(--dur, 6s) var(--delay, 0s) ease-out infinite;
+}
+@keyframes neotokyo-crt-off {
+  0%   { transform: scaleY(1) scaleX(1); filter: brightness(1.5); }
+  45%  { transform: scaleY(0.03) scaleX(1.06); filter: brightness(2.6); }
+  80%  { transform: scaleY(0.02) scaleX(0.15); opacity: 0.9; }
+  100% { transform: scaleY(1) scaleX(1); opacity: 1; filter: brightness(1); }
+}
+.neotokyo-crt-collapse {
+  animation: neotokyo-crt-off 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes neotokyo-ticker-scroll {
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.neotokyo-ticker {
+  animation: neotokyo-ticker-scroll 16s linear infinite;
+}
+.neotokyo-wireframe-grid {
+  background-image:
+    linear-gradient(to right, rgba(1,205,254,0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(1,205,254,0.22) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Theme Cinematic Lyrics Animations */
+@keyframes nebula-aurora-text {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.nebula-aurora-lyrics {
+  background: linear-gradient(90deg, #e879f9, #22d3ee, #c084fc, #f472b6);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: nebula-aurora-text 6s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.55));
+}
+@keyframes neotokyo-lyric-glitch-anim {
+  0%   { transform: translateX(-3px); text-shadow: -2px 0 #ff71ce, 2px 0 #01cdfe; }
+  30%  { transform: translateX(2px); text-shadow: 2px 0 #ff71ce, -2px 0 #01cdfe; }
+  65%  { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+.neotokyo-lyric-glitch {
+  animation: neotokyo-lyric-glitch-anim 0.28s ease-out;
+}
+
+/* ─── Per-Wallpaper Full App Theme Skins (Unique Visual Identity per Theme) ─ */
+
+/* 1. Nebula — Sapphire UI: Bento Cards, Illuminated Violet Borders & Aurora Fluid */
+:root[data-wallpaper-theme="nebula"] {
+  --surface-sidebar: #13121b;
+  --surface-header: rgba(18, 16, 28, 0.88);
+  --surface-card: #191726;
+  --surface-pill: rgba(139, 92, 246, 0.12);
+  --bg-panel: #151320;
+  --bg-elevated: #1c192b;
+  --border-primary: rgba(167, 139, 250, 0.24);
+  scrollbar-color: rgba(167, 139, 250, 0.35) transparent;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-top-header {
+  border-bottom-color: rgba(167, 139, 250, 0.22) !important;
+  box-shadow: 0 4px 24px rgba(139, 92, 246, 0.12) !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-search-pill {
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(6, 182, 212, 0.08)) !important;
+  border-color: rgba(167, 139, 250, 0.28) !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-search-pill:hover {
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.28), 0 0 8px rgba(6, 182, 212, 0.18) !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-active-indicator {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(109, 40, 217, 0.14)) !important;
+  border: 1px solid rgba(192, 132, 252, 0.45) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-media-card .spoplayer-media-cover {
+  border-radius: 20px !important;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  box-shadow: 0 8px 22px rgba(8, 5, 18, 0.45);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-media-card:hover .spoplayer-media-cover {
+  transform: translateY(-3px);
+  border-color: rgba(192, 132, 252, 0.55);
+  box-shadow: 0 12px 28px rgba(139, 92, 246, 0.32), 0 0 14px rgba(34, 211, 238, 0.16);
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-track-row {
+  border-radius: 16px !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-track-row[data-current="true"] {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.20), rgba(6, 182, 212, 0.08)) !important;
+  border-color: rgba(192, 132, 252, 0.42) !important;
+  box-shadow: 0 4px 18px rgba(139, 92, 246, 0.18) !important;
+}
+:root[data-wallpaper-theme="nebula"] main[data-custom-bg="true"] .bg-bg-elevated,
+:root[data-wallpaper-theme="nebula"] .bg-bg-elevated {
+  background: radial-gradient(circle at 85% 100%, rgba(139, 92, 246, 0.16), transparent 60%), linear-gradient(145deg, rgba(28, 25, 43, 0.94), rgba(18, 16, 29, 0.94));
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(8, 5, 18, 0.50), inset 0 1px 0 rgba(192, 132, 252, 0.14);
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-miniplayer {
+  background: linear-gradient(135deg, rgba(25, 22, 40, 0.92), rgba(16, 14, 26, 0.96)) !important;
+  border: 1px solid rgba(168, 85, 247, 0.38) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 42px rgba(10, 6, 24, 0.65), 0 0 24px rgba(139, 92, 246, 0.22) !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-miniplayer[data-playing="true"] .spoplayer-miniplayer-cover {
+  border-radius: 12px !important;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.45), 0 0 8px rgba(34, 211, 238, 0.25);
+}
+
+/* 2. Initial D — Manga Noir Graphite & High-Contrast JDM Cockpit Precision */
+:root[data-wallpaper-theme="initial-d"] {
+  --surface-sidebar: rgba(14, 14, 16, 0.92);
+  --surface-header: rgba(14, 14, 16, 0.85);
+  --surface-card: rgba(22, 22, 26, 0.88);
+  --surface-pill: rgba(255, 255, 255, 0.08);
+  --bg-canvas: #0c0c0e;
+  --bg-primary: rgba(14, 14, 16, 0.92);
+  --bg-panel: rgba(18, 18, 22, 0.90);
+  --bg-elevated: rgba(24, 24, 28, 0.90);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-tertiary: rgba(255, 255, 255, 0.46);
+  --border-primary: rgba(255, 255, 255, 0.16);
+  --border-alpha-14: rgba(255, 255, 255, 0.08);
+  --border-white-alpha-14: rgba(255, 255, 255, 0.16);
+  --border-white-alpha-33: rgba(255, 255, 255, 0.28);
+}
+:root[data-wallpaper-theme="initial-d"] main h1,
+:root[data-wallpaper-theme="initial-d"] main h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-sidebar {
+  border-radius: 6px !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6) !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-top-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-search-pill {
+  border-radius: 6px !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: rgba(12, 12, 14, 0.95) !important;
+  font-family: var(--font-mono, monospace);
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-search-pill:hover {
+  border-color: #ffffff !important;
+  box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.22) !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-active-indicator {
+  background-color: #ffffff !important;
+  color: #141416 !important;
+  border-color: #ffffff !important;
+  border-radius: 6px !important;
+  box-shadow: 3px 3px 0 rgba(239, 68, 68, 0.75) !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-active-indicator * {
+  color: #141416 !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-media-card .spoplayer-media-cover {
+  border-radius: 6px !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.10);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-media-card:hover .spoplayer-media-cover {
+  transform: translate(-1px, -1px);
+  border-color: #ffffff;
+  box-shadow: 4px 4px 0 rgba(239, 68, 68, 0.65);
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-track-row {
+  border-radius: 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-track-row[data-current="true"] {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-left: 3px solid #ef4444 !important;
+  box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.12) !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-track-index {
+  font-family: var(--font-mono, monospace) !important;
+  font-weight: 700 !important;
+  color: #4ade80 !important;
+}
+:root[data-wallpaper-theme="initial-d"] .bg-bg-elevated {
+  background: rgba(24, 24, 28, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.08);
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-miniplayer {
+  background: repeating-linear-gradient(45deg, rgba(16, 16, 18, 0.96) 0px, rgba(16, 16, 18, 0.96) 2px, rgba(26, 26, 30, 0.96) 2px, rgba(26, 26, 30, 0.96) 4px) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 4px 4px 0 rgba(239, 68, 68, 0.35) !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-miniplayer .text-text-primary {
+  color: #ffffff !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-miniplayer .text-text-secondary {
+  color: rgba(255, 255, 255, 0.70) !important;
+}
+:root[data-wallpaper-theme="initial-d"] [data-theme="dark"] {
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-tertiary: rgba(255, 255, 255, 0.48);
+  --bg-panel: #141416;
+  --bg-elevated: #1e1e22;
+}
+
+/* 3. Cosmos — G.Take: Deep Space Translucent Glass, Levitating Cards & Orbital HUD */
+:root[data-wallpaper-theme="cosmos"] {
+  --surface-sidebar: rgba(11, 20, 42, 0.74);
+  --surface-header: rgba(10, 19, 39, 0.66);
+  --surface-card: rgba(16, 30, 62, 0.74);
+  --surface-pill: rgba(59, 130, 246, 0.14);
+  --bg-panel: rgba(13, 24, 52, 0.80);
+  --bg-elevated: rgba(17, 32, 66, 0.78);
+  --border-primary: rgba(96, 165, 250, 0.26);
+  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-sidebar {
+  backdrop-filter: blur(26px) saturate(1.3);
+  border-right-color: rgba(56, 189, 248, 0.22) !important;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-top-header {
+  backdrop-filter: blur(26px) saturate(1.3);
+  border-bottom-color: rgba(56, 189, 248, 0.20) !important;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-search-pill {
+  border-radius: 9999px !important;
+  background: rgba(8, 18, 38, 0.72) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-search-pill:hover {
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.25) !important;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-active-indicator {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.45), rgba(56, 189, 248, 0.14)) !important;
+  border: 1px solid rgba(96, 165, 250, 0.45) !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 0 22px rgba(37, 99, 235, 0.40) !important;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-media-card .spoplayer-media-cover {
+  border-radius: 16px !important;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  box-shadow: 0 10px 26px rgba(4, 10, 28, 0.55);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-media-card:hover .spoplayer-media-cover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 16px 32px rgba(4, 12, 34, 0.72), 0 0 18px rgba(56, 189, 248, 0.28);
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-track-row[data-current="true"] {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(37, 99, 235, 0.06)) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.16) !important;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-track-index {
+  font-family: var(--font-mono, monospace) !important;
+  color: rgba(147, 197, 253, 0.8) !important;
+}
+:root[data-wallpaper-theme="cosmos"] main[data-custom-bg="true"] .bg-bg-elevated,
+:root[data-wallpaper-theme="cosmos"] .bg-bg-elevated {
+  background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.18), transparent 65%), rgba(14, 27, 56, 0.76);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(4, 10, 28, 0.50), inset 0 1px 0 rgba(147, 197, 253, 0.18);
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-miniplayer {
+  background: rgba(11, 22, 48, 0.84) !important;
+  backdrop-filter: blur(26px) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 44px rgba(4, 12, 34, 0.65), 0 0 28px rgba(56, 189, 248, 0.25) !important;
+}
+
+/* 4. Neo Tokyo — Helios: Dark Charcoal Luxury, Magenta/Cyan Neon & Wet Asphalt */
+:root[data-wallpaper-theme="neo-tokyo"] {
+  --surface-sidebar: #110e13;
+  --surface-header: rgba(17, 14, 19, 0.92);
+  --surface-card: #171219;
+  --surface-pill: rgba(255, 255, 255, 0.04);
+  --bg-panel: #151017;
+  --bg-elevated: #19141c;
+  --border-primary: rgba(229, 196, 216, 0.16);
+  scrollbar-color: rgba(255, 113, 206, 0.35) transparent;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-sidebar {
+  border-right: 1px solid rgba(255, 113, 206, 0.22) !important;
+  box-shadow: inset -1px 0 12px rgba(1, 205, 254, 0.08) !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-top-header {
+  border-bottom: 1px solid rgba(1, 205, 254, 0.22) !important;
+  box-shadow: 0 2px 16px rgba(255, 113, 206, 0.10) !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-search-pill {
+  border-radius: 10px !important;
+  background: rgba(16, 11, 20, 0.90) !important;
+  border-color: rgba(229, 196, 216, 0.18) !important;
+  border-bottom-color: rgba(255, 113, 206, 0.45) !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-search-pill:hover {
+  border-bottom-color: #01cdfe !important;
+  box-shadow: 0 4px 16px rgba(1, 205, 254, 0.18) !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-active-indicator {
+  background: linear-gradient(90deg, rgba(255, 113, 206, 0.22), rgba(1, 205, 254, 0.06) 88%) !important;
+  border: 1px solid rgba(229, 196, 216, 0.28) !important;
+  border-left: 3px solid #ff71ce !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 14px rgba(255, 113, 206, 0.18) !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-media-card .spoplayer-media-cover {
+  border-radius: 12px !important;
+  border: 1px solid rgba(229, 196, 216, 0.18);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-media-card:hover .spoplayer-media-cover {
+  border-color: rgba(255, 113, 206, 0.55);
+  box-shadow: -3px 0 14px rgba(255, 113, 206, 0.28), 3px 0 14px rgba(1, 205, 254, 0.24);
+  transform: translateY(-2px);
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-track-row {
+  border-radius: 10px !important;
+  border-bottom: 1px solid rgba(229, 196, 216, 0.05);
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-track-row:hover {
+  border-left: 2px solid rgba(1, 205, 254, 0.65);
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-track-row[data-current="true"] {
+  background: linear-gradient(90deg, rgba(255, 113, 206, 0.16), rgba(1, 205, 254, 0.06)) !important;
+  border-color: rgba(255, 113, 206, 0.35) !important;
+  border-left: 3px solid #ff71ce !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] main[data-custom-bg="true"] .bg-bg-elevated,
+:root[data-wallpaper-theme="neo-tokyo"] .bg-bg-elevated {
+  background: radial-gradient(circle at 50% 100%, rgba(200, 155, 182, 0.15), transparent 65%), #151118;
+  border: 1px solid rgba(229, 196, 216, 0.16);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(6, 4, 8, 0.55);
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-miniplayer {
+  background: rgba(18, 14, 20, 0.94) !important;
+  border: 1px solid rgba(229, 196, 216, 0.25) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 40px rgba(6, 4, 8, 0.78), 0 8px 24px rgba(255, 113, 206, 0.22), 0 4px 16px rgba(1, 205, 254, 0.16) !important;
+}
+
+/* 5. Nocturne Vinyl — Warm Copper Studio: Editorial Serif, Brass Borders & Spinning 7" Single */
+:root[data-wallpaper-theme="nocturne-vinyl"] {
+  --surface-sidebar: #120e0b;
+  --surface-header: rgba(18, 14, 11, 0.92);
+  --surface-card: #18120e;
+  --surface-pill: rgba(249, 115, 22, 0.09);
+  --bg-panel: #16100c;
+  --bg-elevated: #1c1510;
+  --border-primary: rgba(212, 163, 115, 0.24);
+  scrollbar-color: rgba(212, 163, 115, 0.38) transparent;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] main h1,
+:root[data-wallpaper-theme="nocturne-vinyl"] main h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-sidebar-divider {
+  background: linear-gradient(90deg, transparent, rgba(212, 163, 115, 0.35), transparent) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-search-pill {
+  border-radius: 6px !important;
+  background: rgba(22, 16, 12, 0.92) !important;
+  border: 1px solid rgba(212, 163, 115, 0.26) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-search-pill:hover {
+  border-color: rgba(249, 115, 22, 0.60) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-active-indicator {
+  background: linear-gradient(135deg, #f97316, #ea580c) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(251, 146, 60, 0.6) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.42) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-active-indicator * {
+  color: #ffffff !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-media-card .spoplayer-media-cover {
+  border-radius: 6px !important;
+  border: 1px solid rgba(212, 163, 115, 0.28);
+  box-shadow: 0 8px 20px rgba(10, 5, 2, 0.65), inset 0 1px 0 rgba(255, 237, 213, 0.12);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-media-card:hover .spoplayer-media-cover {
+  transform: translateY(-2px);
+  border-color: rgba(249, 115, 22, 0.65);
+  box-shadow: 0 12px 26px rgba(234, 88, 12, 0.24), inset 0 1px 0 rgba(255, 237, 213, 0.2);
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-track-row {
+  border-radius: 10px !important;
+  border-bottom: 1px solid rgba(212, 163, 115, 0.08);
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-track-row[data-current="true"] {
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.16), rgba(212, 163, 115, 0.05)) !important;
+  border-color: rgba(249, 115, 22, 0.42) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-track-index {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-style: italic;
+  color: rgba(212, 163, 115, 0.85) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] main[data-custom-bg="true"] .bg-bg-elevated,
+:root[data-wallpaper-theme="nocturne-vinyl"] .bg-bg-elevated {
+  background: radial-gradient(circle at 85% 15%, rgba(234, 88, 12, 0.18), transparent 62%), #17110d;
+  border: 1px solid rgba(212, 163, 115, 0.24);
+  border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(10, 6, 3, 0.55);
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-miniplayer {
+  background: linear-gradient(135deg, rgba(26, 18, 13, 0.95), rgba(16, 11, 8, 0.97)) !important;
+  border: 1px solid rgba(212, 163, 115, 0.36) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 42px rgba(10, 5, 2, 0.68), 0 0 22px rgba(234, 88, 12, 0.20) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-miniplayer .spoplayer-miniplayer-cover {
+  border-radius: 9999px !important;
+  border: 1.5px solid rgba(249, 115, 22, 0.65);
+  box-shadow: 0 0 10px rgba(234, 88, 12, 0.35);
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-miniplayer .spoplayer-miniplayer-cover img {
+  border-radius: 9999px !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-miniplayer[data-playing="true"] .spoplayer-miniplayer-cover {
+  animation: spin 10s linear infinite;
+}
+
+/* ─── Per-Theme Modals (EQ, Stats) & Search Overlay Skins ──────────────────── */
+
+/* Nebula */
+:root[data-wallpaper-theme="nebula"] .spoplayer-eq-modal,
+:root[data-wallpaper-theme="nebula"] .spoplayer-stats-modal {
+  background: linear-gradient(145deg, rgba(24, 20, 42, 0.96), rgba(14, 12, 26, 0.98)) !important;
+  border: 1px solid rgba(192, 132, 252, 0.35) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 70px rgba(8, 4, 22, 0.85), 0 0 36px rgba(139, 92, 246, 0.25) !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-search-modal,
+:root[data-wallpaper-theme="nebula"] .spoplayer-search-results {
+  border-radius: 20px !important;
+  background: rgba(20, 17, 34, 0.94) !important;
+  border-color: rgba(167, 139, 250, 0.38) !important;
+  box-shadow: 0 18px 44px rgba(10, 6, 26, 0.72), 0 0 22px rgba(139, 92, 246, 0.22) !important;
+}
+
+/* Initial D */
+:root[data-wallpaper-theme="initial-d"] .spoplayer-eq-modal,
+:root[data-wallpaper-theme="initial-d"] .spoplayer-stats-modal {
+  background: repeating-linear-gradient(45deg, #131316 0px, #131316 3px, #19191d 3px, #19191d 6px) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 6px 6px 0 rgba(239, 68, 68, 0.65) !important;
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-stats-card {
+  border-radius: 6px !important;
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  font-family: var(--font-mono, monospace);
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-search-modal,
+:root[data-wallpaper-theme="initial-d"] .spoplayer-search-results {
+  border-radius: 6px !important;
+  background: rgba(14, 14, 16, 0.97) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.32) !important;
+  box-shadow: 4px 4px 0 rgba(239, 68, 68, 0.55) !important;
+}
+
+/* Cosmos */
+:root[data-wallpaper-theme="cosmos"] .spoplayer-eq-modal,
+:root[data-wallpaper-theme="cosmos"] .spoplayer-stats-modal {
+  background: rgba(9, 19, 42, 0.90) !important;
+  backdrop-filter: blur(28px) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 70px rgba(3, 8, 24, 0.88), 0 0 32px rgba(56, 189, 248, 0.22) !important;
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-search-modal,
+:root[data-wallpaper-theme="cosmos"] .spoplayer-search-results {
+  border-radius: 18px !important;
+  background: rgba(8, 17, 38, 0.88) !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  box-shadow: 0 20px 50px rgba(3, 8, 24, 0.85), 0 0 24px rgba(56, 189, 248, 0.20) !important;
+}
+
+/* Neo Tokyo */
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-eq-modal,
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-stats-modal {
+  background: #120d16 !important;
+  border: 1px solid rgba(255, 113, 206, 0.40) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 70px rgba(4, 2, 8, 0.92), 0 0 26px rgba(255, 113, 206, 0.20), 0 0 34px rgba(1, 205, 254, 0.16) !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-search-modal,
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-search-results {
+  border-radius: 10px !important;
+  background: rgba(16, 11, 20, 0.96) !important;
+  border-color: rgba(1, 205, 254, 0.40) !important;
+  box-shadow: 0 18px 46px rgba(4, 2, 8, 0.88), 0 0 20px rgba(255, 113, 206, 0.18) !important;
+}
+
+/* Nocturne Vinyl */
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-eq-modal,
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-stats-modal {
+  background: radial-gradient(circle at 80% 10%, rgba(234, 88, 12, 0.14), transparent 60%), #15100c !important;
+  border: 1px solid rgba(212, 163, 115, 0.36) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 70px rgba(8, 4, 2, 0.9), 0 0 28px rgba(249, 115, 22, 0.16) !important;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-eq-modal h2,
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-stats-modal h2 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-search-modal,
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-search-results {
+  border-radius: 8px !important;
+  background: rgba(20, 14, 10, 0.96) !important;
+  border-color: rgba(212, 163, 115, 0.36) !important;
+  box-shadow: 0 20px 50px rgba(8, 4, 2, 0.85) !important;
+}
+
+/* ─── Flagship Polish: Typography, Hover-Reveal HUD, Floating Play & Peeking Vinyl ─ */
+
+/* 1. Theme Display Fonts */
+:root[data-wallpaper-theme="nocturne-vinyl"] main h1,
+:root[data-wallpaper-theme="nocturne-vinyl"] main h2,
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-entity-cover ~ div h1 {
+  font-family: var(--font-playfair, "Playfair Display", Georgia, serif) !important;
+}
+:root[data-wallpaper-theme="cosmos"] main h1,
+:root[data-wallpaper-theme="cosmos"] main h2 {
+  font-family: var(--font-space-grotesk, "Space Grotesk", sans-serif) !important;
+  letter-spacing: -0.02em;
+}
+:root[data-wallpaper-theme="nebula"] main h1,
+:root[data-wallpaper-theme="nebula"] main h2 {
+  font-family: "Satoshi", var(--font-space-grotesk, "Space Grotesk", sans-serif) !important;
+  letter-spacing: -0.025em;
+}
+:root[data-wallpaper-theme="initial-d"] main h1,
+:root[data-wallpaper-theme="initial-d"] main h2 {
+  font-family: var(--font-chakra, "Chakra Petch", sans-serif) !important;
+  letter-spacing: 0.04em;
+}
+:root[data-wallpaper-theme="neo-tokyo"] main h1,
+:root[data-wallpaper-theme="neo-tokyo"] main h2 {
+  font-family: var(--font-chakra, "Chakra Petch", sans-serif) !important;
+  letter-spacing: 0.02em;
+}
+
+/* 2. Hover-Reveal Visual Hierarchy on Fullscreen Player Telemetry Strips */
+.spoplayer-ambient-hud {
+  opacity: 0.72;
+  transition: opacity 0.28s ease;
+}
+.spoplayer-player-shell:hover .spoplayer-ambient-hud,
+.spoplayer-ambient-hud:hover {
+  opacity: 1;
+}
+
+/* 3. Living Cover Diagonal Glass Sheen (Playing Artwork) */
+@keyframes spoplayer-cover-sheen {
+  0%   { transform: translateX(-140%) rotate(25deg); opacity: 0; }
+  30%  { opacity: 0.35; }
+  65%  { opacity: 0.35; }
+  100% { transform: translateX(220%) rotate(25deg); opacity: 0; }
+}
+.spoplayer-cover-living {
+  overflow: hidden;
+}
+.spoplayer-cover-living::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  pointer-events: none;
+  z-index: 15;
+  animation: spoplayer-cover-sheen 6.5s ease-in-out infinite;
+}
+
+/* 4. Floating Play Badge on Media Cards */
+.spoplayer-card-play-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 12;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--accent-primary, #00f59b);
+  color: var(--btn-primary-text, #05120a);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translateY(6px) scale(0.86);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  pointer-events: none;
+}
+.spoplayer-media-card:hover .spoplayer-card-play-badge {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-card-play-badge {
+  background: linear-gradient(135deg, #fb923c, #ea580c);
+  color: #ffffff;
+  border: 1px solid rgba(255, 237, 213, 0.45);
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.5);
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-card-play-badge {
+  background: #38bdf8;
+  color: #061224;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-card-play-badge {
+  background: linear-gradient(135deg, #a855f7, #06b6d4);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.65);
+}
+:root[data-wallpaper-theme="initial-d"] .spoplayer-card-play-badge {
+  border-radius: 4px;
+  background: #ffffff;
+  color: #141416;
+  border: 1.5px solid #000000;
+  box-shadow: 3px 3px 0 #ef4444;
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-card-play-badge {
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff71ce, #01cdfe);
+  color: #0e0912;
+  box-shadow: 0 0 16px rgba(255, 113, 206, 0.75);
+}
+
+/* 5. Peeking Vinyl Disc on Card Hover (Nocturne Vinyl Exclusive) */
+.spoplayer-vinyl-peek {
+  display: none;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-vinyl-peek {
+  display: block;
+  position: absolute;
+  top: 7%;
+  right: 4%;
+  width: 86%;
+  height: 86%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 50%, #f97316 0%, #f97316 14%, #111012 15%, #111012 28%, #1d1b1f 29%, #0c0b0d 45%, #1a181c 62%, #0a090b 80%, #151417 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: translateX(0) rotate(0deg);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-media-card:hover .spoplayer-vinyl-peek {
+  opacity: 0.95;
+  transform: translateX(13%) rotate(32deg);
+}
+
+/* 6. EntitySidebar Cover Geometry & Theme-Tinted Skeleton Shimmer */
+:root[data-wallpaper-theme="initial-d"] .spoplayer-entity-cover {
+  border-radius: 6px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 5px 5px 0 rgba(239, 68, 68, 0.65) !important;
+}
+:root[data-wallpaper-theme="nebula"] .spoplayer-entity-cover {
+  border-radius: 22px !important;
+  border: 1px solid rgba(192, 132, 252, 0.38);
+}
+:root[data-wallpaper-theme="cosmos"] .spoplayer-entity-cover {
+  border-radius: 18px !important;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+:root[data-wallpaper-theme="neo-tokyo"] .spoplayer-entity-cover {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 113, 206, 0.38);
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] .spoplayer-entity-cover {
+  border-radius: 8px !important;
+  border: 1px solid rgba(212, 163, 115, 0.35);
+}
+:root[data-wallpaper-theme="nocturne-vinyl"] main .animate-pulse {
+  background-color: rgba(249, 115, 22, 0.14) !important;
+}
+:root[data-wallpaper-theme="cosmos"] main .animate-pulse {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+}
+:root[data-wallpaper-theme="nebula"] main .animate-pulse {
+  background-color: rgba(168, 85, 247, 0.16) !important;
+}
+:root[data-wallpaper-theme="initial-d"] main .animate-pulse {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+:root[data-wallpaper-theme="neo-tokyo"] main .animate-pulse {
+  background-color: rgba(255, 113, 206, 0.14) !important;
+}
+
+/* ─── Track-Change Choreography Animations (No. 5) ─────────────────────────── */
+@keyframes cosmos-warp-burst {
+  0%   { transform: scale(0.86); filter: brightness(1.9) saturate(1.4); box-shadow: 0 0 38px rgba(56, 189, 248, 0.95); }
+  50%  { transform: scale(1.06); filter: brightness(1.3); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.cosmos-choreo-warp {
+  animation: cosmos-warp-burst 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes nebula-aurora-pulse {
+  0%   { filter: brightness(1.45) hue-rotate(-18deg); transform: scale(0.985); }
+  50%  { filter: brightness(1.18) hue-rotate(12deg); transform: scale(1.01); }
+  100% { filter: brightness(1) hue-rotate(0deg); transform: scale(1); }
+}
+.nebula-choreo-ripple {
+  animation: nebula-aurora-pulse 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes initiald-slash-cut {
+  0%   { transform: skewX(-4deg) translateX(-10px); filter: brightness(1.6) contrast(1.2); border-color: #ef4444; }
+  45%  { transform: skewX(2deg) translateX(4px); }
+  100% { transform: skewX(0deg) translateX(0); filter: brightness(1) contrast(1); }
+}
+.initiald-choreo-slash {
+  animation: initiald-slash-cut 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes neotokyo-holo-glitch {
+  0%   { transform: translateX(-4px); filter: drop-shadow(-3px 0 #ff71ce) drop-shadow(3px 0 #01cdfe) brightness(1.35); }
+  30%  { transform: translateX(4px) skewX(2deg); filter: drop-shadow(3px 0 #ff71ce) drop-shadow(-3px 0 #01cdfe); }
+  65%  { transform: translateX(-2px); }
+  100% { transform: translateX(0); filter: none; }
+}
+.neotokyo-choreo-glitch {
+  animation: neotokyo-holo-glitch 0.32s steps(3);
+}
+
+/* ============================================================================
+   Low-Power Visual Mode & UI Density Presets
+   ============================================================================ */
+:root[data-low-power="true"] *,
+[data-low-power="true"] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-low-power="true"] .vinyl-grain-overlay,
+:root[data-low-power="true"] .nebula-blob,
+:root[data-low-power="true"] .nebula-mote,
+:root[data-low-power="true"] .cosmos-starfield,
+:root[data-low-power="true"] .initiald-speed-lines,
+:root[data-low-power="true"] .neotokyo-puddle-reflect,
+:root[data-low-power="true"] .spoplayer-cover-sheen::after {
+  display: none !important;
+  animation: none !important;
+}
+
+:root[data-low-power="true"] .cosmos-orbit-spinning,
+:root[data-low-power="true"] .nebula-plasma-wave,
+:root[data-low-power="true"] .neotokyo-neon-sign-active,
+:root[data-low-power="true"] .vinyl-strobe-dot {
+  animation: none !important;
+}
+
+:root[data-density="compact"] .spoplayer-media-card {
+  transform: none;
+}
+
+:root[data-density="compact"] .spoplayer-track-row {
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 

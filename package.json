@@ -1,6 +1,6 @@
 {
   "name": "@spoplayer/client",
-  "version": "0.1.54",
+  "version": "0.1.55",
   "type": "module",
   "private": true,
   "description": "SpoPlayer Music Player",
@@ -19,6 +19,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "verify": "tsc -b && vitest run",
     "electron:build": "tsc -b && vite build && electron-builder",
     "electron:build:linux": "tsc -b && vite build && electron-builder --linux",
     "electron:build:win": "tsc -b && vite build && electron-builder --win --publish never",

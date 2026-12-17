@@ -43,13 +43,13 @@ export const StatsModal = memo(function StatsModal({
       open={open}
       onOpenChange={(next) => (!next ? onClose() : undefined)}
       maxWidth={720}
-      className="p-0 max-h-[85vh] !bg-[#090e0b] !border !border-[var(--accent-primary,#00f59b)]/25 !rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.85),0_0_35px_rgba(0,245,155,0.08)] overflow-hidden"
+      className="spoplayer-stats-modal p-0 max-h-[85vh] !bg-[#17171a] !border !border-[var(--accent-primary,#00f59b)]/25 !rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.85),0_0_35px_var(--theme-glow-sm,rgba(0,245,155,0.08))] overflow-hidden"
     >
       <div className="flex flex-col h-full overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[var(--accent-primary,#00f59b)]/15 text-[var(--accent-primary,#00f59b)] flex items-center justify-center border border-[var(--accent-primary,#00f59b)]/30 shadow-[0_0_15px_rgba(0,245,155,0.15)]">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--accent-primary,#00f59b)]/15 text-[var(--accent-primary,#00f59b)] flex items-center justify-center border border-[var(--accent-primary,#00f59b)]/30 shadow-[0_0_15px_var(--theme-glow-sm,rgba(0,245,155,0.15))]">
               <FireFill size={22} />
             </div>
             <div className="flex flex-col">
@@ -86,7 +86,7 @@ export const StatsModal = memo(function StatsModal({
             <>
               {/* 3 Metrics Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex flex-col gap-1">
+                <div className="spoplayer-stats-card p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex flex-col gap-1">
                   <span className="text-[11.5px] uppercase font-bold tracking-wider text-text-tertiary">
                     Tiempo de Escucha
                   </span>
@@ -98,7 +98,7 @@ export const StatsModal = memo(function StatsModal({
                   </span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex flex-col gap-1">
+                <div className="spoplayer-stats-card p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex flex-col gap-1">
                   <span className="text-[11.5px] uppercase font-bold tracking-wider text-text-tertiary">
                     Canciones Reproducidas
                   </span>
@@ -110,7 +110,7 @@ export const StatsModal = memo(function StatsModal({
                   </span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex flex-col gap-1">
+                <div className="spoplayer-stats-card p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex flex-col gap-1">
                   <span className="text-[11.5px] uppercase font-bold tracking-wider text-text-tertiary">
                     Artistas Descubiertos
                   </span>

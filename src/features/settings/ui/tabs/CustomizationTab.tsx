@@ -31,6 +31,7 @@ import {
 import {
   buildPaletteFromHex,
   applyDynamicPalette,
+  applyFullAppTheme,
 } from "../../lib/extractPalette";
 
 const font = { fontFamily: "var(--font-inter), sans-serif" } as const;
@@ -126,23 +127,23 @@ export function CustomizationTab({ searchQuery }: { searchQuery?: string }) {
     setBackgroundDim(themeItem.recommendedDim);
     setDynamicAccent(true);
     setWallpaperAccentColor(themeItem.accentColor);
-    applyDynamicPalette(buildPaletteFromHex(themeItem.accentColor));
+    applyFullAppTheme(themeItem.theme);
 
     // Set ideal glassmorphism settings
     setBlockConfig("contentView", { opacity: 35, blur: 14, dim: 15 });
     setBlockConfig("sidebar", { opacity: 100, blur: 0, dim: 0 });
     setBlockConfig("miniplayer", { opacity: 60, blur: 20, dim: 15 });
 
-    toast(`Tema "${themeItem.name}" aplicado`, "success");
+    toast(`Tema total "${themeItem.name}" aplicado a toda la aplicación`, "success");
   };
 
   const handleResetDefaultTheme = () => {
     setBackgroundImage(null);
-    setDynamicAccent(false);
     setWallpaperAccentColor(null);
-    applyDynamicPalette(null);
+    applyFullAppTheme(null);
     resetAll();
-    toast("Tema restablecido a SpoPlayer Original", "info");
+    setDynamicAccent(true);
+    toast("Tema restablecido a Verde Esmeralda predeterminado", "info");
   };
 
   const handleFileChange = useCallback(
@@ -160,6 +161,7 @@ export function CustomizationTab({ searchQuery }: { searchQuery?: string }) {
       reader.onload = () => {
         const result = reader.result as string;
         if (result) {
+          setDynamicAccent(true);
           setBackgroundImage(result);
           if (!isDark) {
             toast(
@@ -222,6 +224,58 @@ export function CustomizationTab({ searchQuery }: { searchQuery?: string }) {
           searchQuery={searchQuery}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-[12px] pt-[4px]">
+            {/* Verde Esmeralda — Default Lightweight Card */}
+            <button
+              type="button"
+              onClick={handleResetDefaultTheme}
+              className={`group relative flex flex-col justify-between h-[120px] p-[12px] rounded-2xl border text-left overflow-hidden transition-all duration-200 cursor-pointer bg-[#0e1315] ${
+                !backgroundImage
+                  ? "border-[#00f59b] ring-2 ring-[#00f59b]/45 shadow-md"
+                  : "border-border-primary/60 hover:border-[#00f59b]/50 shadow-sm"
+              }`}
+            >
+              <div className="relative z-10 flex items-center justify-between w-full">
+                <div className="flex items-center gap-[10px]">
+                  <ThemeLogoSvg
+                    accentColor="#00f59b"
+                    gradient={["#00f59b", "#059669"]}
+                    size={36}
+                  />
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[14px] font-bold text-[#f4f7f5] tracking-tight truncate">
+                      Verde Esmeralda
+                    </span>
+                    <span className="text-[11px] text-[#9aa8a5] font-medium truncate max-w-[165px]">
+                      Predeterminado · Claro y ligero
+                    </span>
+                  </div>
+                </div>
+
+                {!backgroundImage ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#00f59b] text-[#05120a] flex items-center gap-1 shrink-0">
+                    <CheckLine size={12} />
+                    Activo
+                  </span>
+                ) : (
+                  <span className="p-1.5 rounded-full bg-white/[0.06] text-[#00f59b] opacity-0 group-hover:opacity-100 transition-opacity">
+                    <SparklesLine size={13} />
+                  </span>
+                )}
+              </div>
+
+              <div className="relative z-10 flex items-center justify-between mt-auto pt-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#00f59b] ring-1 ring-white/30" />
+                  <span className="text-[11.5px] font-mono text-[#d8e6e0] font-medium">
+                    #00f59b
+                  </span>
+                </div>
+                <span className="text-[11px] text-white/65 group-hover:text-white transition-colors">
+                  {!backgroundImage ? "Tema predeterminado" : "Click para activar"}
+                </span>
+              </div>
+            </button>
+
             {WALLPAPER_THEMES.map((item) => {
               const active =
                 backgroundImage === item.image ||
@@ -301,7 +355,7 @@ export function CustomizationTab({ searchQuery }: { searchQuery?: string }) {
             })}
           </div>
 
-          {backgroundImage && (
+          {(backgroundImage || wallpaperAccentColor) && (
             <div className="pt-[10px] flex justify-end">
               <Button
                 variant="secondary"
@@ -603,6 +657,7 @@ export function CustomizationTab({ searchQuery }: { searchQuery?: string }) {
               variant="secondary"
               size="sm"
               onClick={() => {
+                applyFullAppTheme(null);
                 resetAll();
                 toast(t("settings.customization.all_reset") || "Customization reset", "info");
               }}

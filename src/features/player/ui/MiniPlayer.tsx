@@ -219,6 +219,7 @@ function MiniPlayer({
   const usesBackgroundProgress = false;
   const backgroundImage = useCustomizationStore((state) => state.backgroundImage);
   const miniplayerConfig = useCustomizationStore((state) => state.miniplayer);
+  const lowPowerVisuals = useCustomizationStore((state) => state.lowPowerVisuals);
   const hasCustomBg = Boolean(backgroundImage && !isLight);
   const miniplayerCustomStyle = getBlockStyle(miniplayerConfig, !isLight, hasCustomBg);
   const [accentColor, setAccentColor] = useState(
@@ -683,15 +684,26 @@ function MiniPlayer({
       </AnimatePresence>
 
       <div
-        className={`relative h-[68px] w-full overflow-hidden select-none rounded-2xl border border-white/10 dark:border-[var(--accent-primary,#00f59b)]/25 shadow-[0_12px_40px_rgba(0,0,0,0.6)] transition-all duration-300 ${
+        data-playing={isPlaying ? "true" : "false"}
+        className={`spoplayer-miniplayer relative h-[68px] w-full overflow-hidden select-none rounded-2xl border border-white/10 dark:border-[var(--accent-primary,#d4a373)]/25 shadow-[0_12px_40px_rgba(0,0,0,0.6)] transition-all duration-300 ${
           hasCustomBg
             ? "backdrop-blur-2xl bg-black/60"
             : isLight
               ? "backdrop-blur-xl bg-white/90 shadow-[0_12px_32px_rgba(0,0,0,0.12)] border-black/10"
-              : "backdrop-blur-xl bg-[#0e1612]/95"
+              : "backdrop-blur-xl bg-[#131315]/95"
         }`}
         style={miniplayerCustomStyle}
       >
+        {!lowPowerVisuals && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+            style={{
+              opacity: isPlaying ? 0.85 : 0.45,
+              background: `radial-gradient(circle at 10% 50%, ${accentColor}, transparent 58%)`,
+            }}
+          />
+        )}
         {/* Sleek, easy-to-understand progress line at the top edge */}
         <div
           className="absolute z-30 inset-x-0 -top-[2px] h-[14px] flex items-center cursor-pointer prevent-seek"
@@ -702,7 +714,7 @@ function MiniPlayer({
             durationMs={durationMs}
             onSeek={(pos) => playerEngine.seek(pos)}
             size="xs"
-            fillColor="var(--accent-primary, #00f59b)"
+            fillColor="var(--accent-primary, #d4a373)"
             trackBg={isLight ? "rgba(0, 0, 0, 0.12)" : "rgba(255, 255, 255, 0.15)"}
             trackActiveBg={isLight ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.28)"}
             className="w-full !h-full"
@@ -728,10 +740,10 @@ function MiniPlayer({
               onPointerDown={(e) => e.stopPropagation()}
             >
               {isPlaying && (
-                <div className="absolute -inset-1 rounded-xl bg-[var(--accent-primary,#00f59b)]/30 blur-md pointer-events-none transition-all duration-300 group-hover:bg-[var(--accent-primary,#00f59b)]/50" />
+                <div className="absolute -inset-1 rounded-xl bg-[var(--accent-primary,#d4a373)]/30 blur-md pointer-events-none transition-all duration-300 group-hover:bg-[var(--accent-primary,#d4a373)]/50" />
               )}
               <div
-                className={`relative h-[38px] w-[38px] shrink-0 overflow-hidden rounded-[8px] bg-bg-elevated transition-transform duration-200 group-hover:scale-105 ${
+                className={`spoplayer-miniplayer-cover relative h-[38px] w-[38px] shrink-0 overflow-hidden rounded-[8px] bg-bg-elevated transition-transform duration-200 group-hover:scale-105 ${
                   coverUrl && !isCoverLoaded ? "animate-pulse" : ""
                 }`}
               >
@@ -749,7 +761,7 @@ function MiniPlayer({
                   className="h-[38px] w-[38px] object-cover rounded-[8px]"
                 />
                 {isPlaying && (
-                  <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-end justify-center gap-[2.5px] pb-[7px] pointer-events-none transition-opacity duration-200">
+                  <div className="absolute inset-0 bg-black/45 flex items-end justify-center gap-[2.5px] pb-[7px] pointer-events-none transition-opacity duration-200">
                     <span className="spoplayer-eq-bar" />
                     <span className="spoplayer-eq-bar" />
                     <span className="spoplayer-eq-bar" />
@@ -804,7 +816,7 @@ function MiniPlayer({
               type="button"
               aria-label={isLiked ? (t("player.unlike") || "Unlike") : (t("player.like") || "Like")}
               className={`${iconButtonClass} shrink-0 transition-all duration-200 pointer-events-auto prevent-seek active:scale-90 ${
-                isLiked ? "text-[var(--accent-primary,#00f59b)] drop-shadow-[0_0_8px_rgba(0,245,155,0.45)]" : "text-text-secondary hover:text-text-primary"
+                isLiked ? "text-[var(--accent-primary,#00f59b)] drop-shadow-[0_0_6px_var(--theme-glow-sm,rgba(0,245,155,0.4))]" : "text-text-secondary hover:text-text-primary"
               }`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={handleLikeToggle}
@@ -923,7 +935,7 @@ function MiniPlayer({
             <button
               type="button"
               aria-label={isPlaying ? (t("player.pause") || "Pause") : (t("player.play") || "Play")}
-              className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-full bg-btn-primary-bg text-btn-primary-text transition-all duration-150 ease-out hover:scale-110 active:scale-[0.93] border-none cursor-pointer shadow-[0_0_16px_rgba(0,245,155,0.35)] hover:shadow-[0_0_24px_rgba(0,245,155,0.6)]"
+              className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-full bg-btn-primary-bg text-btn-primary-text transition-all duration-150 ease-out hover:scale-110 active:scale-[0.93] border-none cursor-pointer shadow-[0_0_14px_var(--theme-glow-sm,rgba(0,245,155,0.32))] hover:shadow-[0_0_20px_var(--theme-glow-sm,rgba(0,245,155,0.5))]"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
                 void playerEngine.togglePlayPause();

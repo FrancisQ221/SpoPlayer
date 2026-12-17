@@ -388,6 +388,9 @@
   },
   "player": {
     "repeat_off": "Repetir: desactivado",
+    "zen_mode": "Modo Zen",
+    "cinematic_lyrics": "Letras cinemáticas",
+    "standard_lyrics": "Letras estándar",
     "repeat_all": "Repetir: todo",
     "repeat_one": "Repetir: canción",
     "nothing_playing": "Nada en reproducción",

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { api, toClientTrack, mediaUrl } from "@/shared/api";
+import { useCallback, useEffect, useState } from "react";
+import { api, toClientTrack, type ApiTrack } from "@/shared/api";
 import { localLibrary } from "@/shared/api/localLibraryStorage";
+import { useStatsStore } from "@/features/stats/store/statsStore";
 import { queryCache } from "@/shared/cache/queryCache";
 import type { Track } from "@/shared/types";
 import type { CollectionPageData } from "@/features/collection/hooks/useCollection";
@@ -16,6 +17,26 @@ export interface DailyMix {
   tracks: Track[];
 }
 
+const TARGET_MIX_COUNT = 6;
+const MIN_MIX_TRACKS = 15;
+const MAX_MIX_TRACKS = 20;
+const COLLECTION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_KEY_VERSION = "v2";
+
+const IGNORED_ARTIST_NAMES = new Set([
+  "unknown",
+  "desconocido",
+  "artista desconocido",
+  "various artists",
+  "varios artistas",
+]);
+
+function isValidArtistName(raw?: string): raw is string {
+  if (!raw) return false;
+  const trimmed = raw.trim();
+  return Boolean(trimmed) && !IGNORED_ARTIST_NAMES.has(trimmed.toLowerCase());
+}
+
 export function getDailyMixArtists(
   clusterArtists?: string[],
   tracks?: Track[],
@@ -26,12 +47,16 @@ export function getDailyMixArtists(
 
   const addName = (raw?: string) => {
     if (!raw) return;
-    const name = raw.trim();
-    if (!name || name.toLowerCase() === "unknown" || seen.has(name.toLowerCase())) {
-      return;
+    const parts = raw.includes(",") ? raw.split(",") : [raw];
+    for (const part of parts) {
+      if (!isValidArtistName(part)) continue;
+      const name = part.trim();
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(name);
+      if (result.length >= targetCount) return;
     }
-    seen.add(name.toLowerCase());
-    result.push(name);
   };
 
   if (Array.isArray(clusterArtists)) {
@@ -68,7 +93,6 @@ function getTodayKey(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-// Rotación determinista con semilla (cambia cada día)
 function pseudoRandomSeed(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -78,7 +102,7 @@ function pseudoRandomSeed(str: string): number {
   return Math.abs(hash);
 }
 
-// Temas de respaldo según día de la semana (para usuarios nuevos)
+// 6 temas de respaldo por día de la semana (para usuarios nuevos o completar mixes)
 const WEEKDAY_THEMES = [
   // Domingo (0)
   [
@@ -86,13 +110,17 @@ const WEEKDAY_THEMES = [
     { query: "Top Hits Latino", name: "Éxitos del Fin de Semana" },
     { query: "Acoustic Pop Chill", name: "Sesiones Acústicas" },
     { query: "Lo-Fi Beats Study", name: "Zona Lo-Fi" },
+    { query: "Indie Folk Relax", name: "Domingo Indie" },
+    { query: "Soul Classics Chill", name: "Clásicos Soul" },
   ],
   // Lunes (1)
   [
     { query: "Energia Motivation Hits", name: "Energía para la Semana" },
-    { query: "Top Pop Hits 2024", name: "Éxitos Globales" },
+    { query: "Top Pop Hits", name: "Éxitos Globales" },
     { query: "Rock Classics Hits", name: "Poder Rock" },
     { query: "Morning Coffee Music", name: "Ritmo de Lunes" },
+    { query: "Latin Pop Exitos", name: "Pop Latino" },
+    { query: "Synthwave Electronic Beats", name: "Pulso Electrónico" },
   ],
   // Martes (2)
   [
@@ -100,6 +128,8 @@ const WEEKDAY_THEMES = [
     { query: "Indie Pop Discovery", name: "Descubrimiento Indie" },
     { query: "Deep Focus Electronic", name: "Enfoque & Beats" },
     { query: "Top 50 Songs", name: "Tendencias del Momento" },
+    { query: "Alternative Rock Hits", name: "Alternativo" },
+    { query: "R&B Nocturno", name: "R&B Suave" },
   ],
   // Miércoles (3)
   [
@@ -107,6 +137,8 @@ const WEEKDAY_THEMES = [
     { query: "R&B Soul Chill", name: "Vibras R&B" },
     { query: "Classic Rock Anthems", name: "Himnos del Rock" },
     { query: "Midweek Vibes Mix", name: "Mitad de Semana" },
+    { query: "Latin Alternative Indie", name: "Indie Latino" },
+    { query: "Dance Pop Hits", name: "Ritmo & Pop" },
   ],
   // Jueves (4)
   [
@@ -114,13 +146,17 @@ const WEEKDAY_THEMES = [
     { query: "Electro Dance Pop", name: "Electro Pop" },
     { query: "Trap Latino Urbano", name: "Trap & Urbano" },
     { query: "Acoustic Covers Hits", name: "Versiones Acústicas" },
+    { query: "90s Rock Classics", name: "Clásicos 90s" },
+    { query: "Chillhop Beats", name: "Beats Relajados" },
   ],
   // Viernes (5)
   [
     { query: "Fiesta Party Hits", name: "Modo Fiesta Viernes" },
-    { query: "Top Hits Global 2024", name: "Lo Mejor del Momento" },
+    { query: "Top Hits Global", name: "Lo Mejor del Momento" },
     { query: "Reggaeton Duro Hits", name: "Viernes de Perreo" },
     { query: "Electronic Dance Club", name: "Club & Beats" },
+    { query: "Pop Latino Fiesta", name: "Hits Latinos" },
+    { query: "Hip Hop Party Anthems", name: "Hip Hop & Flow" },
   ],
   // Sábado (6)
   [
@@ -128,131 +164,425 @@ const WEEKDAY_THEMES = [
     { query: "Exitos Pop Internacional", name: "Pop Internacional" },
     { query: "Rock En Espanol Clasicos", name: "Rock en Español" },
     { query: "Chill Sunset Beach", name: "Atardecer & Relax" },
+    { query: "Urban Latin Mix", name: "Mix Urbano" },
+    { query: "Disco Funk Classics", name: "Funk & Groove" },
   ],
 ];
 
-// Obtener artistas y canciones favoritas del usuario
-async function getUserTasteProfile(): Promise<{ artists: string[]; sampleTrackIds: string[] }> {
-  const artistCounts = new Map<string, number>();
-  const sampleTrackIds: string[] = [];
+interface UserTasteProfile {
+  artists: string[];
+  seedTracks: Track[];
+}
 
-  // 1. De los Me Gusta locales
-  const likes = localLibrary.getLikes();
-  for (const l of likes) {
-    if (l.trackId) sampleTrackIds.push(l.trackId);
-    const arts = l.trackData?.artists;
-    if (Array.isArray(arts)) {
-      for (const a of arts) {
-        const name = typeof a === "string" ? a : a.name;
-        if (name && name !== "Artista desconocido") {
-          artistCounts.set(name, (artistCounts.get(name) || 0) + 3); // Más peso a likes
-        }
-      }
+function addArtistWeight(
+  weights: Map<string, { display: string; score: number }>,
+  rawName: string | undefined,
+  weight: number,
+) {
+  if (!isValidArtistName(rawName)) return;
+  const clean = rawName.trim();
+  const key = clean.toLowerCase();
+  const existing = weights.get(key);
+  if (existing) {
+    existing.score += weight;
+  } else {
+    weights.set(key, { display: clean, score: weight });
+  }
+}
+
+function addArtistsFromTrack(
+  weights: Map<string, { display: string; score: number }>,
+  track: Track,
+  weight: number,
+) {
+  if (track.artistList && track.artistList.length > 0) {
+    for (const a of track.artistList) {
+      addArtistWeight(weights, a.name, weight);
+    }
+    return;
+  }
+  if (track.artists) {
+    const parts = track.artists.split(",").map((p) => p.trim()).filter(Boolean);
+    for (const part of parts) {
+      addArtistWeight(weights, part, weight);
     }
   }
+}
 
-  // 2. Del historial reciente
+function safeApiTrackToClient(raw: ApiTrack | undefined): Track | null {
+  if (!raw || !raw.id || !raw.title) return null;
   try {
-    const history = await api.getHistory(undefined, 40);
-    for (const h of history.items || []) {
-      if (h.track?.id) sampleTrackIds.push(h.track.id);
-      const clientTrack = toClientTrack(h.track);
-      if (clientTrack.artists) {
-        const parts = clientTrack.artists.split(",").map((p) => p.trim()).filter(Boolean);
+    return toClientTrack(raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Recolecta los gustos y escuchas recientes del usuario desde:
+ * - Historial local de reproducción (useStatsStore)
+ * - Historial remoto (api.getHistory)
+ * - Canciones con Me Gusta (localLibrary + Supabase/API)
+ * - Playlists del usuario / importadas (localLibrary + Supabase/API)
+ */
+async function getUserTasteProfile(): Promise<UserTasteProfile> {
+  const artistWeights = new Map<string, { display: string; score: number }>();
+  const seedTrackMap = new Map<string, Track>();
+
+  const pushSeedTrack = (track: Track | null) => {
+    if (!track || !track.id || !track.title || seedTrackMap.has(track.id)) return;
+    seedTrackMap.set(track.id, track);
+  };
+
+  // 1. Escuchas recientes locales (mayor peso a las más recientes)
+  try {
+    const records = useStatsStore.getState().records || [];
+    const recentRecords = records.slice(0, 150);
+    recentRecords.forEach((rec, index) => {
+      const recencyWeight = index < 20 ? 4 : index < 60 ? 2.5 : 1.5;
+      if (rec.artist) {
+        const parts = rec.artist.split(",").map((p) => p.trim()).filter(Boolean);
         for (const p of parts) {
-          artistCounts.set(p, (artistCounts.get(p) || 0) + 1);
+          addArtistWeight(artistWeights, p, recencyWeight);
+        }
+      }
+      if (rec.trackId && rec.title) {
+        pushSeedTrack({
+          id: rec.trackId,
+          title: rec.title,
+          artists: rec.artist || "Artista desconocido",
+          coverUrl: rec.coverUrl || "",
+          durationMs: rec.durationMs || 0,
+          playCount: 1,
+        });
+      }
+    });
+  } catch {}
+
+  // 2. Me Gusta locales
+  try {
+    const localLikes = localLibrary.getLikes();
+    for (const like of localLikes) {
+      const clientTrack = safeApiTrackToClient(like.trackData);
+      if (clientTrack) {
+        addArtistsFromTrack(artistWeights, clientTrack, 3.5);
+        pushSeedTrack(clientTrack);
+      }
+    }
+  } catch {}
+
+  // 3. Playlists locales / importadas (con tope por artista para mantener variedad)
+  try {
+    const playlistArtistCap = new Map<string, number>();
+    const localPlaylistTracks = localLibrary.getAllPlaylistTracks();
+    for (const item of localPlaylistTracks.slice(0, 300)) {
+      const clientTrack = safeApiTrackToClient(item.trackData);
+      if (!clientTrack) continue;
+      pushSeedTrack(clientTrack);
+      const firstArtist = clientTrack.artists.split(",")[0]?.trim().toLowerCase() || "";
+      if (firstArtist) {
+        const count = playlistArtistCap.get(firstArtist) || 0;
+        if (count < 6) {
+          playlistArtistCap.set(firstArtist, count + 1);
+          addArtistsFromTrack(artistWeights, clientTrack, 1.5);
         }
       }
     }
   } catch {}
 
-  // Ordenar artistas por mayor frecuencia
-  const sortedArtists = Array.from(artistCounts.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([name]) => name);
+  // 4. Fuentes remotas/Supabase en paralelo (si están disponibles)
+  const [historyRes, likedRes, playlistsRes] = await Promise.allSettled([
+    api.getHistory(undefined, 50),
+    api.listLikedTracks(100),
+    api.listPlaylists(),
+  ]);
 
-  return { artists: sortedArtists, sampleTrackIds };
+  if (historyRes.status === "fulfilled") {
+    const items = historyRes.value.items || [];
+    items.forEach((h, idx) => {
+      const clientTrack = safeApiTrackToClient(h.track);
+      if (!clientTrack) return;
+      const weight = idx < 15 ? 3.5 : 2;
+      addArtistsFromTrack(artistWeights, clientTrack, weight);
+      pushSeedTrack(clientTrack);
+    });
+  }
+
+  if (likedRes.status === "fulfilled") {
+    for (const item of likedRes.value.items || []) {
+      const clientTrack = safeApiTrackToClient(item.track);
+      if (!clientTrack) continue;
+      addArtistsFromTrack(artistWeights, clientTrack, 3.5);
+      pushSeedTrack(clientTrack);
+    }
+  }
+
+  if (playlistsRes.status === "fulfilled") {
+    const userPlaylists = (playlistsRes.value.items || []).slice(0, 4);
+    const playlistDetails = await Promise.allSettled(
+      userPlaylists.map((pl) => api.getUserPlaylist(pl.id)),
+    );
+    const remoteArtistCap = new Map<string, number>();
+    for (const res of playlistDetails) {
+      if (res.status !== "fulfilled") continue;
+      for (const item of (res.value.items || []).slice(0, 60)) {
+        const clientTrack = safeApiTrackToClient(item.track);
+        if (!clientTrack) continue;
+        pushSeedTrack(clientTrack);
+        const key = clientTrack.artists.split(",")[0]?.trim().toLowerCase() || "";
+        if (key) {
+          const count = remoteArtistCap.get(key) || 0;
+          if (count < 5) {
+            remoteArtistCap.set(key, count + 1);
+            addArtistsFromTrack(artistWeights, clientTrack, 1.25);
+          }
+        }
+      }
+    }
+  }
+
+  const sortedArtists = Array.from(artistWeights.values())
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.display);
+
+  return {
+    artists: sortedArtists,
+    seedTracks: Array.from(seedTrackMap.values()),
+  };
 }
 
-async function buildPersonalizedDailyMixes(todayKey: string): Promise<DailyMix[]> {
-  const { artists, sampleTrackIds } = await getUserTasteProfile();
+function trackFingerprint(track: Track): string {
+  const normTitle = track.title.toLowerCase().replace(/\s+/g, " ").trim();
+  const normArtist = (track.artists || "").split(",")[0]?.toLowerCase().trim() || "";
+  return `${normTitle}::${normArtist}`;
+}
+
+function trackMatchesArtist(track: Track, artistName: string): boolean {
+  const needle = artistName.toLowerCase().trim();
+  if (!needle) return false;
+  if (track.artists.toLowerCase().includes(needle)) return true;
+  return Boolean(track.artistList?.some((a) => a.name.toLowerCase().includes(needle)));
+}
+
+async function searchTracksSafe(query: string): Promise<Track[]> {
+  if (!query.trim()) return [];
+  try {
+    const searchRes = await api.search(query, "track");
+    return (searchRes.items || [])
+      .filter((it) => it.type === "track")
+      .map((it) => toClientTrack(it));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Intercala canciones evitando repetir el mismo artista principal muchas veces seguidas,
+ * aplicando un desplazamiento determinista con la semilla del día.
+ */
+export function arrangeMixTracks(tracks: Track[], seed: number): Track[] {
+  if (tracks.length <= 2) return tracks;
+
+  const shift = seed % tracks.length;
+  const rotated = [...tracks.slice(shift), ...tracks.slice(0, shift)];
+
+  const result: Track[] = [];
+  const pool = [...rotated];
+  let lastArtist = "";
+
+  while (pool.length > 0) {
+    let pickIndex = pool.findIndex((t) => {
+      const first = t.artists.split(",")[0]?.trim().toLowerCase() || "";
+      return first !== lastArtist;
+    });
+    if (pickIndex === -1) pickIndex = 0;
+    const [picked] = pool.splice(pickIndex, 1);
+    result.push(picked);
+    lastArtist = picked.artists.split(",")[0]?.trim().toLowerCase() || "";
+  }
+
+  return result;
+}
+
+interface MixSlotPlan {
+  mixNumber: number;
+  mixId: string;
+  mainArtist?: string;
+  primaryQuery: string;
+  secondaryQuery: string;
+  fallbackQuery: string;
+  defaultDesc: string;
+  targetSize: number;
+}
+
+export async function buildPersonalizedDailyMixes(
+  todayKey: string,
+  salt: string = "",
+): Promise<DailyMix[]> {
+  const { artists, seedTracks } = await getUserTasteProfile();
   const dayOfWeek = new Date().getDay();
-  const daySeed = pseudoRandomSeed(todayKey);
+  const daySeed = pseudoRandomSeed(`${todayKey}:${salt}`);
   const weekdayDefaults = WEEKDAY_THEMES[dayOfWeek] || WEEKDAY_THEMES[0];
 
-  const mixes: DailyMix[] = [];
-  const targetMixCount = 4;
-
-  for (let i = 0; i < targetMixCount; i++) {
+  // Planificar 6 slots distintos combinando artistas del usuario y temas del día
+  const plans: MixSlotPlan[] = [];
+  for (let i = 0; i < TARGET_MIX_COUNT; i++) {
     const mixNumber = i + 1;
     const mixId = `daily-mix-${mixNumber}`;
-    let query = "";
-    let defaultDesc = "";
+    const theme = weekdayDefaults[i % weekdayDefaults.length];
+    const targetSize = MIN_MIX_TRACKS + ((daySeed + i * 3) % (MAX_MIX_TRACKS - MIN_MIX_TRACKS + 1));
 
-    // Si el usuario tiene suficientes artistas favoritos, personalizamos el mix
     if (artists.length > i) {
       const mainArtist = artists[i];
-      // Rotamos términos de búsqueda con el artista para dar variedad cada día
       const queryVariations = [
         `${mainArtist} mix`,
         `${mainArtist} radio`,
-        `${mainArtist} y similares`,
         `${mainArtist} exitos`,
+        `${mainArtist} similares`,
       ];
-      const variationIndex = (daySeed + i) % queryVariations.length;
-      query = queryVariations[variationIndex];
-      defaultDesc = `Música de ${mainArtist} y artistas similares`;
+      const primaryIndex = (daySeed + i) % queryVariations.length;
+      const secondaryIndex = (primaryIndex + 1) % queryVariations.length;
+
+      plans.push({
+        mixNumber,
+        mixId,
+        mainArtist,
+        primaryQuery: queryVariations[primaryIndex],
+        secondaryQuery: queryVariations[secondaryIndex],
+        fallbackQuery: theme.query,
+        defaultDesc: `Música de ${mainArtist} y artistas similares`,
+        targetSize,
+      });
+    } else if (artists.length > 0) {
+      // Si el usuario tiene menos de 6 artistas, derivamos mixes complementarios de sus favoritos + tema del día
+      const anchorArtist = artists[i % artists.length];
+      plans.push({
+        mixNumber,
+        mixId,
+        mainArtist: undefined,
+        primaryQuery: `${anchorArtist} ${theme.query.split(" ")[0]}`,
+        secondaryQuery: theme.query,
+        fallbackQuery: `${anchorArtist} similares`,
+        defaultDesc: `${theme.name} • Inspirado en ${anchorArtist}`,
+        targetSize,
+      });
     } else {
-      // Fallback a los temas del día de la semana
-      const theme = weekdayDefaults[i] || weekdayDefaults[0];
-      query = theme.query;
-      defaultDesc = theme.name;
+      plans.push({
+        mixNumber,
+        mixId,
+        primaryQuery: theme.query,
+        secondaryQuery: weekdayDefaults[(i + 1) % weekdayDefaults.length].query,
+        fallbackQuery: "Top Hits",
+        defaultDesc: theme.name,
+        targetSize,
+      });
     }
-
-    try {
-      const searchRes = await api.search(query, "track");
-      let clientTracks = (searchRes.items || [])
-        .filter((it) => it.type === "track")
-        .slice(0, 20)
-        .map((it) => toClientTrack(it));
-
-      // Barajar determinísticamente con la fecha de hoy para que el orden cambie a diario
-      if (clientTracks.length > 4) {
-        const seedShift = (daySeed + i * 7) % clientTracks.length;
-        clientTracks = [...clientTracks.slice(seedShift), ...clientTracks.slice(0, seedShift)];
-      }
-
-      if (clientTracks.length > 0) {
-        const computedArtists = getDailyMixArtists(undefined, clientTracks, 4);
-        const primaryCover = clientTracks[0]?.coverUrl || "";
-
-        const mixItem: DailyMix = {
-          id: mixId,
-          title: `Daily Mix ${mixNumber}`,
-          description: computedArtists.length > 0 ? computedArtists.join(", ") : defaultDesc,
-          clusterArtists: computedArtists,
-          coverUrl: primaryCover,
-          trackCount: clientTracks.length,
-          tracks: clientTracks,
-        };
-
-        // Cache para abrir instantáneamente en CollectionPage
-        const collectionData: CollectionPageData = {
-          type: "playlist",
-          title: mixItem.title,
-          author: computedArtists.length > 0 ? computedArtists.join(", ") : "Daily Mix",
-          description: mixItem.description,
-          coverUrl: primaryCover,
-          tracks: clientTracks,
-          isDailyMix: true,
-        };
-        queryCache.set(`collection:playlist:${mixId}`, collectionData);
-
-        mixes.push(mixItem);
-      }
-    } catch {}
   }
 
+  // Ejecutar búsquedas primarias de los 6 mixes en paralelo para mayor velocidad
+  const primarySearchResults = await Promise.all(
+    plans.map((plan) => searchTracksSafe(plan.primaryQuery)),
+  );
+
+  const mixes: DailyMix[] = [];
+  const globalUsedIds = new Set<string>();
+  const globalUsedFingerprints = new Set<string>();
+
+  for (let i = 0; i < plans.length; i++) {
+    const plan = plans[i];
+    const localIds = new Set<string>();
+    const localFingerprints = new Set<string>();
+    const selectedTracks: Track[] = [];
+    const reserveDuplicates: Track[] = [];
+
+    const tryAddTrack = (track: Track) => {
+      if (!track.id || !track.title) return;
+      const fp = trackFingerprint(track);
+      if (localIds.has(track.id) || localFingerprints.has(fp)) return;
+
+      if (globalUsedIds.has(track.id) || globalUsedFingerprints.has(fp)) {
+        reserveDuplicates.push(track);
+        return;
+      }
+
+      localIds.add(track.id);
+      localFingerprints.add(fp);
+      selectedTracks.push(track);
+    };
+
+    // 1. Incluir hasta 4 canciones reales del historial/gustos del usuario para este artista
+    if (plan.mainArtist && seedTracks.length > 0) {
+      const matchingSeeds = seedTracks.filter((t) => trackMatchesArtist(t, plan.mainArtist!));
+      for (const seedTrack of matchingSeeds.slice(0, 4)) {
+        tryAddTrack(seedTrack);
+      }
+    }
+
+    // 2. Añadir resultados de la búsqueda primaria
+    for (const track of primarySearchResults[i]) {
+      tryAddTrack(track);
+      if (selectedTracks.length >= plan.targetSize) break;
+    }
+
+    // 3. Si faltan canciones para llegar al mínimo de 15-20, hacer búsqueda secundaria
+    if (selectedTracks.length < plan.targetSize) {
+      const secondaryResults = await searchTracksSafe(plan.secondaryQuery);
+      for (const track of secondaryResults) {
+        tryAddTrack(track);
+        if (selectedTracks.length >= plan.targetSize) break;
+      }
+    }
+
+    // 4. Último refuerzo con búsqueda fallback si aún no llegamos a 15
+    if (selectedTracks.length < MIN_MIX_TRACKS) {
+      const fallbackResults = await searchTracksSafe(plan.fallbackQuery);
+      for (const track of fallbackResults) {
+        tryAddTrack(track);
+        if (selectedTracks.length >= plan.targetSize) break;
+      }
+    }
+
+    // 5. Si todavía está por debajo de 15, permitir canciones de reserva para garantizar 15-20
+    if (selectedTracks.length < MIN_MIX_TRACKS && reserveDuplicates.length > 0) {
+      for (const track of reserveDuplicates) {
+        const fp = trackFingerprint(track);
+        if (localIds.has(track.id) || localFingerprints.has(fp)) continue;
+        localIds.add(track.id);
+        localFingerprints.add(fp);
+        selectedTracks.push(track);
+        if (selectedTracks.length >= MIN_MIX_TRACKS) break;
+      }
+    }
+
+    const finalTracks = arrangeMixTracks(
+      selectedTracks.slice(0, MAX_MIX_TRACKS),
+      daySeed + i * 7,
+    );
+
+    if (finalTracks.length === 0) continue;
+
+    for (const track of finalTracks) {
+      globalUsedIds.add(track.id);
+      globalUsedFingerprints.add(trackFingerprint(track));
+    }
+
+    const computedArtists = getDailyMixArtists(undefined, finalTracks, 4);
+    const primaryCover = finalTracks.find((t) => Boolean(t.coverUrl))?.coverUrl || "";
+
+    const mixItem: DailyMix = {
+      id: plan.mixId,
+      title: `Daily Mix ${plan.mixNumber}`,
+      description: computedArtists.length > 0 ? computedArtists.join(", ") : plan.defaultDesc,
+      clusterArtists: computedArtists,
+      coverUrl: primaryCover,
+      trackCount: finalTracks.length,
+      tracks: finalTracks,
+    };
+
+    mixes.push(mixItem);
+  }
+
+  syncMixesToQueryCache(mixes);
   return mixes;
 }
 
@@ -264,11 +594,41 @@ const MEM_CACHE: { data: DailyMix[]; dateKey: string; owner: string } = {
   owner: "",
 };
 
+function toCollectionData(mix: DailyMix): CollectionPageData {
+  const computedArtists = getDailyMixArtists(mix.clusterArtists, mix.tracks, 4);
+  return {
+    type: "playlist",
+    title: mix.title,
+    author: computedArtists.length > 0 ? computedArtists.join(", ") : "Daily Mix",
+    description: mix.description,
+    coverUrl: mix.coverUrl || mix.tracks[0]?.coverUrl || "",
+    tracks: mix.tracks,
+    isDailyMix: true,
+  };
+}
+
+function syncMixesToQueryCache(mixes: DailyMix[]): void {
+  for (const mix of mixes) {
+    queryCache.set(
+      `collection:playlist:${mix.id}`,
+      toCollectionData(mix),
+      COLLECTION_CACHE_TTL_MS,
+      COLLECTION_CACHE_TTL_MS,
+    );
+  }
+}
+
+function getCacheStorageKey(owner: string, dateKey: string): string {
+  return `spoplayer:daily-mixes:${CACHE_KEY_VERSION}:${dateKey}:${owner}`;
+}
+
 function getLocalDailyCache(owner: string, dateKey: string): DailyMix[] | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(`spoplayer:daily-mixes:${dateKey}:${owner}`);
-    return raw ? JSON.parse(raw) : null;
+    const raw = localStorage.getItem(getCacheStorageKey(owner, dateKey));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as DailyMix[];
+    return Array.isArray(parsed) && parsed.length >= TARGET_MIX_COUNT ? parsed : null;
   } catch {
     return null;
   }
@@ -277,8 +637,33 @@ function getLocalDailyCache(owner: string, dateKey: string): DailyMix[] | null {
 function setLocalDailyCache(owner: string, dateKey: string, mixes: DailyMix[]): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(`spoplayer:daily-mixes:${dateKey}:${owner}`, JSON.stringify(mixes));
+    localStorage.setItem(getCacheStorageKey(owner, dateKey), JSON.stringify(mixes));
   } catch {}
+}
+
+/**
+ * Permite a CollectionPage recuperar un Daily Mix generado localmente incluso tras recargar.
+ */
+export function getCachedDailyMixCollection(mixId: string): CollectionPageData | null {
+  const todayKey = getTodayKey();
+  const fromMem = MEM_CACHE.data.find((m) => m.id === mixId);
+  if (fromMem) return toCollectionData(fromMem);
+
+  if (typeof window === "undefined") return null;
+  try {
+    const prefix = `spoplayer:daily-mixes:${CACHE_KEY_VERSION}:${todayKey}:`;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(prefix)) continue;
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const mixes = JSON.parse(raw) as DailyMix[];
+      const found = Array.isArray(mixes) ? mixes.find((m) => m.id === mixId) : undefined;
+      if (found) return toCollectionData(found);
+    }
+  } catch {}
+
+  return null;
 }
 
 export function useDailyMixes() {
@@ -286,28 +671,54 @@ export function useDailyMixes() {
   const todayKey = getTodayKey();
 
   const [data, setData] = useState<DailyMix[]>(() => {
-    if (MEM_CACHE.owner === owner && MEM_CACHE.dateKey === todayKey && MEM_CACHE.data.length > 0) {
+    if (MEM_CACHE.owner === owner && MEM_CACHE.dateKey === todayKey && MEM_CACHE.data.length >= TARGET_MIX_COUNT) {
+      syncMixesToQueryCache(MEM_CACHE.data);
       return MEM_CACHE.data;
     }
     const saved = getLocalDailyCache(owner, todayKey);
+    if (saved) {
+      syncMixesToQueryCache(saved);
+    }
     return saved || [];
   });
 
   const [isLoading, setIsLoading] = useState(() => data.length === 0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      const salt = String(Date.now());
+      const mixes = await buildPersonalizedDailyMixes(todayKey, salt);
+      if (mixes.length > 0) {
+        MEM_CACHE.data = mixes;
+        MEM_CACHE.dateKey = todayKey;
+        MEM_CACHE.owner = owner;
+        setLocalDailyCache(owner, todayKey, mixes);
+        setData(mixes);
+      }
+    } catch {
+      // Keep existing mixes if refresh fails
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [isRefreshing, owner, todayKey]);
 
   useEffect(() => {
-    // Si ya tenemos los mixes del día de hoy para este usuario, usamos cache
-    if (MEM_CACHE.owner === owner && MEM_CACHE.dateKey === todayKey && MEM_CACHE.data.length > 0) {
+    if (MEM_CACHE.owner === owner && MEM_CACHE.dateKey === todayKey && MEM_CACHE.data.length >= TARGET_MIX_COUNT) {
+      syncMixesToQueryCache(MEM_CACHE.data);
       setData(MEM_CACHE.data);
       setIsLoading(false);
       return;
     }
 
     const saved = getLocalDailyCache(owner, todayKey);
-    if (saved && saved.length > 0) {
+    if (saved && saved.length >= TARGET_MIX_COUNT) {
       MEM_CACHE.data = saved;
       MEM_CACHE.dateKey = todayKey;
       MEM_CACHE.owner = owner;
+      syncMixesToQueryCache(saved);
       setData(saved);
       setIsLoading(false);
       return;
@@ -337,5 +748,5 @@ export function useDailyMixes() {
     };
   }, [owner, todayKey]);
 
-  return { data, isLoading };
+  return { data, isLoading, isRefreshing, refresh };
 }
