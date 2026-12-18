@@ -182,9 +182,8 @@ SpoPlayer/
 Este proyecto fue construido a puro código, café y madrugadas por un equipo de élite:
 
 * 👑 **[FrancisQ221](https://github.com/FrancisQ221) (Pablo Cuches):** Creador, dirección del proyecto, arquitectura y diseño de producto.
-* 💻 **[soycriss1234](https://github.com/soycriss1234):** Contribuidor y colaborador del proyecto.
 * 🤖 **Antigravity (Google DeepMind):** Co-piloto de ingeniería de software, implementación de features y depuración.
-* 🍕 **El pana del apoyo emocional:** Por mantener la moral alta, la fe intacta y acompañar en los momentos más tensos de la compilación.
+* 🍕 **[soycriss](https://github.com/soycriss1234):** Por mantener la moral alta, la fe intacta, acompañar en los momentos más tensos de la compilación y por ayudar en cosas, aunque mínimas, muy importantes del proyecto.
 
 ---
 
