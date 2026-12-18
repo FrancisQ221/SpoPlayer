@@ -10,19 +10,14 @@
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white&labelColor=121815)](https://github.com/FrancisQ221/SpoPlayer/releases/latest)
 [![Linux](https://img.shields.io/badge/Linux-AppImage%20%7C%20deb-FCC624?style=for-the-badge&logo=linux&logoColor=black&labelColor=121815)](https://github.com/FrancisQ221/SpoPlayer/releases/latest)
 [![macOS](https://img.shields.io/badge/macOS-12%2B-000000?style=for-the-badge&logo=apple&logoColor=white&labelColor=121815)](https://github.com/FrancisQ221/SpoPlayer/releases/latest)
-[![Electron](https://img.shields.io/badge/Electron-44.0-47848F?style=for-the-badge&logo=electron&logoColor=white&labelColor=121815)](https://electronjs.org)
-[![React 19](https://img.shields.io/badge/React_19-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=white&labelColor=121815)](https://react.dev)
-[![TypeScript 5](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=121815)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white&labelColor=121815)](https://tailwindcss.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge&labelColor=121815)](./LICENSE)
 
 <br/>
 
-[Descargar Instalador (.exe)](#-descarga) •
+[Descargar](#-descarga) •
 [Características](#-características-principales) •
 [Atajos de Teclado](#-atajos-de-teclado) •
-[Desarrollo](#-desarrollo-y-construcción) •
-[Créditos](#-créditos)
+[El Equipo](#-el-equipo--contribuyentes)
 
 </div>
 
@@ -56,8 +51,8 @@ Puedes descargar el instalador oficial directamente desde la sección de lanzami
 * **Presets Integrados:** *Plano, Refuerzo de graves (Bass Boost), Refuerzo de agudos, Vocales, Rock, Pop, Electrónica, Acústico y Personalizado*.
 * Acceso instantáneo desde el MiniPlayer o presionando la tecla **`E`**.
 
-### 🖥️ Integración con Bandeja del Sistema (System Tray)
-* **Reproducción en Segundo Plano:** Al cerrar la ventana con la `X`, SpoPlayer se oculta en la barra de tareas de Windows para que la música nunca se corte mientras trabajas o juegas.
+### 🖥️ Integración con Bandeja del Sistema
+* **Reproducción en Segundo Plano:** Al cerrar la ventana con la `X`, SpoPlayer se oculta en la bandeja del sistema para que la música nunca se corte mientras trabajas o juegas.
 * **Menú Contextual Rápido:** Información del tema actual, controles de reproducción (*Play/Pause, Siguiente, Anterior*) y activación del Widget Flotante.
 
 ### 🏝️ MiniPlayer Flotante (Widget Overlay)
@@ -107,76 +102,6 @@ SpoPlayer incluye controles globales y rápidos pensados para no interrumpir tu 
 
 ---
 
-## 🛠️ Desarrollo y Construcción
-
-Si deseas compilar o desarrollar localmente:
-
-### Requisitos
-* [Node.js](https://nodejs.org) (v20 o superior)
-* [pnpm](https://pnpm.io) (`npm i -g pnpm`)
-
-### Instalación
-
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/FrancisQ221/SpoPlayer.git
-cd SpoPlayer
-
-# 2. Instalar dependencias
-pnpm install
-```
-
-### Ejecutar en Desarrollo
-
-```bash
-# Inicia la aplicación en modo desarrollo con Hot-Reload (Vite + Electron)
-pnpm run dev
-```
-
-### Compilar por plataforma
-
-```bash
-# Windows — genera el instalador NSIS (.exe) en release/
-# Nota: compila primero el addon nativo de Windows 11
-pnpm run native:build
-pnpm run electron:build:win
-
-# Linux — genera AppImage y .deb en release/
-pnpm run electron:build:linux
-
-# macOS — genera .dmg y .zip (x64 + arm64) en release/
-pnpm run electron:build:mac
-```
-
-> **macOS:** El build de macOS requiere correr en un runner macOS (el CI de GitHub Actions lo hace automáticamente). Si compilas localmente en macOS sin certificado de Apple, el `.dmg` no estará firmado; usa `xattr -cr` para abrirlo.
-
----
-
-## 🎨 Arquitectura del Proyecto
-
-```
-SpoPlayer/
-├── electron/
-│   ├── main.ts              # Proceso principal de Electron, ventanas e IPC
-│   ├── tray.ts              # Administrador de la bandeja del sistema (System Tray)
-│   ├── preload.ts           # Context bridge seguro para el renderer
-│   └── discord.ts           # Cliente de Discord Rich Presence
-├── src/
-│   ├── app/                 # Raíz de la aplicación y enrutador
-│   ├── features/
-│   │   ├── player/          # Motor de audio, Ecualizador 5-bandas, Modo Zen y MiniPlayer
-│   │   ├── lyrics/          # Letras sincronizadas, modo cinemático y karaoke
-│   │   ├── scrobbler/       # Integración Last.fm y generador MD5
-│   │   ├── stats/           # Cápsula musical y estadísticas
-│   │   ├── shortcuts/       # Gestor y grabador de atajos de teclado
-│   │   └── settings/        # Panel de ajustes y personalización
-│   └── shared/              # Componentes de interfaz, hooks y almacenamiento
-├── package.json
-└── vite.config.ts
-```
-
----
-
 ## 👥 El Equipo / Contribuyentes
 
 Este proyecto fue construido a puro código, café y madrugadas por un equipo de élite:
@@ -187,17 +112,6 @@ Este proyecto fue construido a puro código, café y madrugadas por un equipo de
 
 ---
 
-## 💖 Tecnologías y Librerías
-
-* Desarrollado y personalizado sobre la base del ecosistema libre de audio web y Electron.
-* Componentes de sincronización de letras impulsados por `@braccato`.
-* Shaders WebGL de fondo dinámico basados en `@kawarp`.
-* Iconografía moderna de [Solar Icons](https://solar-icons.com) y [MingCute Icons](https://www.mingcute.com).
-
----
-
 <div align="center">
   <sub>Hecho con ❤️ para los amantes de la música.</sub>
 </div>
-
-<!-- updated -->
