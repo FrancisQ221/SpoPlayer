@@ -14,6 +14,7 @@ import {
   CloudLine,
   CameraLine,
   PicLine,
+  SparklesLine,
 } from "@mingcute/react";
 import {
   Play,
@@ -38,6 +39,7 @@ import {
   AudioTab,
   StorageTab,
   OverlayTab,
+  AboutTab,
 } from "./tabs";
 
 export type SettingsTabId =
@@ -48,7 +50,8 @@ export type SettingsTabId =
   | "Customization"
   | "Overlay"
   | "Shortcuts"
-  | "Storage";
+  | "Storage"
+  | "About";
 
 interface TabCategory {
   title: string;
@@ -70,7 +73,7 @@ const TAB_CATEGORIES: TabCategory[] = [
   },
   {
     title: "Sistema & Accesos",
-    tabs: ["Shortcuts", "Storage"],
+    tabs: ["Shortcuts", "Storage", "About"],
   },
 ];
 
@@ -83,6 +86,7 @@ const TAB_ICONS: Record<SettingsTabId, React.ComponentType<any>> = {
   Overlay: Widget5,
   Shortcuts: KeyboardLine,
   Storage: Database,
+  About: SparklesLine,
 };
 
 const ALL_TABS: SettingsTabId[] = [
@@ -94,6 +98,7 @@ const ALL_TABS: SettingsTabId[] = [
   "Overlay",
   "Shortcuts",
   "Storage",
+  "About",
 ];
 
 const SETTING_ITEMS: { tabId: SettingsTabId; titleKey: string; descKey?: string }[] = [
@@ -120,6 +125,7 @@ const SETTING_ITEMS: { tabId: SettingsTabId; titleKey: string; descKey?: string 
   { tabId: "Storage", titleKey: "settings.storage.title", descKey: "settings.storage.description" },
   { tabId: "Storage", titleKey: "settings.storage.usage_title" },
   { tabId: "Storage", titleKey: "settings.storage.open_folder", descKey: "settings.storage.open_folder_description" },
+  { tabId: "About", titleKey: "settings.about.SpoPlayer", descKey: "settings.about.tagline" },
 ];
 
 export default function SettingsPage() {
@@ -168,6 +174,7 @@ export default function SettingsPage() {
     Overlay: "Superposición (Overlay)",
     Shortcuts: "Atajos de Teclado",
     Storage: "Caché & Almacenamiento",
+    About: "Code IA & Acerca de",
   };
 
   const tabDescriptions: Record<SettingsTabId, string> = {
@@ -179,6 +186,7 @@ export default function SettingsPage() {
     Overlay: "Mini-reproductor flotante para ver y controlar canciones sobre otras ventanas.",
     Shortcuts: "Combinaciones de teclas para pausar, cambiar de canción o ajustar volumen rápidamente.",
     Storage: "Espacio en disco utilizado, limpieza de canciones guardadas y caché de carátulas.",
+    About: "El origen de Code IA, sus creadores y la filosofía detrás de SpoPlayer.",
   };
 
   const matchingTabIds = useMemo(() => {
@@ -193,6 +201,10 @@ export default function SettingsPage() {
       ) {
         set.add(tab);
       }
+    }
+
+    if ("code ia creadores origen acerca".includes(query) || query.includes("code ia")) {
+      set.add("About");
     }
 
     for (const item of SETTING_ITEMS) {
@@ -558,9 +570,39 @@ export default function SettingsPage() {
             {activeTab === "Overlay" && <OverlayTab searchQuery={searchQuery} />}
             {activeTab === "Shortcuts" && <ShortcutsTab searchQuery={searchQuery} />}
             {activeTab === "Storage" && <StorageTab searchQuery={searchQuery} />}
+            {activeTab === "About" && <AboutTab searchQuery={searchQuery} />}
           </div>
         </main>
       </div>
+
+      {/* Code IA Studio Footer */}
+      <footer className="mt-6 rounded-2xl border border-white/[0.06] bg-[#0e1118]/90 px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+          <span className="inline-flex items-center gap-1.5 font-bold text-white tracking-tight">
+            <span>Code</span>
+            <span className="rounded border border-indigo-400/50 bg-[#0d1326] px-1.5 py-0.5 text-[10px] font-extrabold text-cyan-300">
+              IA
+            </span>
+          </span>
+          <span className="text-white/25 hidden sm:inline">•</span>
+          <span className="text-white/60">
+            Tu experiencia al volante, la IA en el acelerador.
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3 text-[11px] font-mono text-white/45">
+          <span>© 2026 Code IA · Software libre, hecho para durar.</span>
+          {activeTab !== "About" && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("About")}
+              className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer font-sans font-medium"
+            >
+              ¿Quiénes somos?
+            </button>
+          )}
+        </div>
+      </footer>
 
       {/* Dedicated High-End Profile & Banner Editor Modal */}
       <EditProfileModal

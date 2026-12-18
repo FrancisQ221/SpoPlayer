@@ -17,7 +17,7 @@
 [Descargar](#-descarga) •
 [Características](#-características-principales) •
 [Atajos de Teclado](#-atajos-de-teclado) •
-[El Equipo](#-el-equipo--contribuyentes)
+[Sobre Code IA](#-sobre-code-ia)
 
 </div>
 
@@ -102,16 +102,18 @@ SpoPlayer incluye controles globales y rápidos pensados para no interrumpir tu 
 
 ---
 
-## 👥 El Equipo / Contribuyentes
+## 🚀 Sobre Code IA
 
-Este proyecto fue construido a puro código, café y madrugadas por un equipo de élite:
+> **Software hecho por personas + IA** — *"Tu experiencia al volante, la IA en el acelerador."*
 
-* 👑 **[FrancisQ221](https://github.com/FrancisQ221):** Creador, dirección del proyecto, arquitectura y diseño de producto.
-* 🤖 **Antigravity (Google DeepMind):** Co-piloto de ingeniería de software, implementación de features y depuración.
-* 🍕 **[soycriss](https://github.com/soycriss1234):** Por mantener la moral alta, la fe intacta, acompañar en los momentos más tensos de la compilación y por ayudar en cosas, aunque mínimas, muy importantes del proyecto.
+**SpoPlayer** es desarrollado por **Code IA**, un estudio independiente nacido de una idea simple: crear aplicaciones gratuitas, rápidas y sin publicidad, diseñadas por dos personas y potenciadas con inteligencia artificial.
+
+* 👑 **[FrancisQ221](https://github.com/FrancisQ221):** Fundador de Code IA, dirección de producto, arquitectura y diseño de SpoPlayer.
+* 🍕 **[soycriss](https://github.com/soycriss1234):** Co-creador de Code IA; por mantener la moral alta, la fe intacta, acompañar en los momentos más tensos de la compilación y ayudar en cosas, aunque mínimas, muy importantes del proyecto.
+* 🤖 **Inteligencia Artificial (Co-piloto):** El acelerador técnico detrás del desarrollo, optimización y refinamiento continuo de cada función.
 
 ---
 
 <div align="center">
-  <sub>Hecho con ❤️ para los amantes de la música.</sub>
+  <sub>© 2026 Code IA · Software libre, hecho para durar.</sub>
 </div>
