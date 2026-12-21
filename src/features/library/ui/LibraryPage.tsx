@@ -15,10 +15,11 @@ import {
   useLikedTrackCount,
 } from "../hooks";
 import { HeartFill, AddLine, LinkLine } from "@mingcute/react";
-import { SiSpotify } from "react-icons/si";
+import { LuEye, LuEyeOff } from "react-icons/lu";
 import { useTranslation } from "@/languages";
 import { useModalStore } from "../store/modalStore";
 import { useImportStore } from "../store/importStore";
+import { useHiddenPlaylistsStore } from "../store/hiddenPlaylistsStore";
 import { useIsContentTransparent } from "@/features/settings/store/customizationStore";
 import ImportingPlaylistCard from "./ImportingPlaylistCard";
 import { DownloadsTab } from "@/features/offline";
@@ -192,24 +193,40 @@ export default function LibraryPage() {
     useLikedTrackCount();
   const openCreatePlaylist = useModalStore((state) => state.openCreatePlaylist);
   const openImportPlaylist = useModalStore((state) => state.openImportPlaylist);
+  const hiddenIds = useHiddenPlaylistsStore((s) => s.hiddenIds);
+  const showHiddenInLibrary = useHiddenPlaylistsStore((s) => s.showHiddenInLibrary);
+  const setShowHiddenInLibrary = useHiddenPlaylistsStore((s) => s.setShowHiddenInLibrary);
   const hasCustomBg = useIsContentTransparent();
 
-  const playlistItems: LibraryItemViewModel[] = useMemo(() => {
-    if (!playlistsData) return [];
+  const hiddenIdSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
+
+  const { playlistItems, hiddenOwnedCount } = useMemo(() => {
+    if (!playlistsData) return { playlistItems: [] as LibraryItemViewModel[], hiddenOwnedCount: 0 };
     const list = playlistsData.playlists ?? [];
-    return list.map((playlist) => ({
-      id: playlist.id,
-      title: playlist.title,
-      subtitle: t("common.tracks", { count: playlist.trackCount }),
-      imageUrl: playlist.coverUrl || "",
-      coverUrls: playlist.coverUrls,
-      kind: "playlist" as const,
-      isOwned: true,
-      href: `/library/playlist?id=${encodeURIComponent(playlist.id)}`,
-      addedAt:
-        playlist.updatedAt || playlist.createdAt || new Date().toISOString(),
-    }));
-  }, [playlistsData, t]);
+    let hiddenCount = 0;
+    const items: LibraryItemViewModel[] = [];
+    for (const playlist of list) {
+      const isHidden = hiddenIdSet.has(playlist.id);
+      if (isHidden) {
+        hiddenCount++;
+        if (!showHiddenInLibrary) continue;
+      }
+      items.push({
+        id: playlist.id,
+        title: playlist.title,
+        subtitle: t("common.tracks", { count: playlist.trackCount }),
+        imageUrl: playlist.coverUrl || "",
+        coverUrls: playlist.coverUrls,
+        kind: "playlist" as const,
+        isOwned: true,
+        isHidden,
+        href: `/library/playlist?id=${encodeURIComponent(playlist.id)}`,
+        addedAt:
+          playlist.updatedAt || playlist.createdAt || new Date().toISOString(),
+      });
+    }
+    return { playlistItems: items, hiddenOwnedCount: hiddenCount };
+  }, [playlistsData, hiddenIdSet, showHiddenInLibrary, t]);
 
   const initialLoading = playlistsLoading;
 
@@ -401,16 +418,27 @@ export default function LibraryPage() {
                     <LinkLine size={16} />
                     <span>Importar desde otra app</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => openImportPlaylist("https://open.spotify.com/playlist/")}
-                    title="Importar playlist de Spotify"
-                    className="flex items-center gap-[6px] h-[34px] px-[12px] rounded-lg bg-[#1DB954]/10 border border-[#1DB954]/30 hover:bg-[#1DB954]/20 hover:border-[#1DB954]/60 text-[#1DB954] font-medium text-[13px] active:scale-[0.96] transition-all cursor-pointer select-none"
-                    style={{ fontFamily: "var(--font-inter), sans-serif" }}
-                  >
-                    <SiSpotify size={15} className="text-[#1DB954]" />
-                    <span>Importar de Spotify</span>
-                  </button>
+                  {hiddenOwnedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowHiddenInLibrary(!showHiddenInLibrary)}
+                      title={
+                        showHiddenInLibrary
+                          ? "Volver a ocultar playlists marcadas"
+                          : "Mostrar playlists ocultas"
+                      }
+                      aria-pressed={showHiddenInLibrary}
+                      className={`flex items-center gap-[6px] h-[34px] px-[12px] rounded-lg border font-medium text-[13px] active:scale-[0.96] transition-all cursor-pointer select-none ${
+                        showHiddenInLibrary
+                          ? "bg-[var(--accent-primary,#00f59b)]/15 border-[var(--accent-primary,#00f59b)]/50 text-[var(--accent-primary,#00f59b)]"
+                          : "bg-bg-elevated border-border-primary text-text-secondary hover:text-text-primary hover:border-white/25"
+                      }`}
+                      style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                    >
+                      {showHiddenInLibrary ? <LuEye size={15} /> : <LuEyeOff size={15} />}
+                      <span>Ocultas ({hiddenOwnedCount})</span>
+                    </button>
+                  )}
                 </div>
               )}
             </div>

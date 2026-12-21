@@ -53,6 +53,14 @@ Todos los controles del reproductor por tema ahora ejecutan acciones reales:
 - **Drag & Drop hacia la Sidebar:** Arrastra cualquier canción directamente sobre **Mis Me Gustas** o tus playlists en la barra lateral para guardarla al instante.
 - **Toggle directo de "Auto-Radio continua":** Interruptor fijo al pie de la pestaña Cola para activar o pausar pistas similares al terminar la lista.
 - **Selección múltiple y acciones por lotes:** Usa el botón de selección o `Ctrl`/`Shift + Clic` en playlists y colecciones para enviar varias pistas a *Reproducir siguiente*, *Cola*, *Playlist*, *Me gusta* o *Descarga Offline* de una vez.
+- **Ocultar / Mostrar playlists creadas:** Opción disponible en Biblioteca (menú de tarjeta/fila y filtro **Ocultas**), en la vista de la playlist y sincronizada con la barra lateral.
+- **Biblioteca más limpia:** Se eliminó el botón independiente de Spotify manteniendo unificado **Importar desde otra app**.
+
+---
+
+## 🧩 Estudio Code IA & Acerca de
+
+- Nueva sección **Code IA & Acerca de** en Ajustes (y acceso rápido desde la barra lateral y `Ctrl + K`) con el origen del proyecto, pilares (*100% Gratis, 0 Anuncios · Ligero & Al Grano · Software Libre para Durar*), créditos de los creadores (**FrancisQ221**, **soycriss** e **Inteligencia Artificial**) y enlaces oficiales.
 
 ---
 

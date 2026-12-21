@@ -3,9 +3,9 @@
   "version": "0.1.55",
   "type": "module",
   "private": true,
-  "description": "SpoPlayer Music Player",
+  "description": "SpoPlayer Music Player by Code IA",
   "author": {
-    "name": "FrancisQ221",
+    "name": "Code IA (FrancisQ221 & soycriss)",
     "email": "pablocuches@gmail.com"
   },
   "desktopName": "spoplayer",
@@ -31,6 +31,7 @@
     "appId": "com.spoplayer.app",
     "productName": "SpoPlayer",
     "executableName": "spoplayer",
+    "copyright": "© 2026 Code IA · Software libre, hecho para durar.",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
     "publish": [
       {
@@ -58,7 +59,7 @@
     "linux": {
       "executableName": "spoplayer",
       "syncDesktopName": true,
-      "maintainer": "hkamori <dev@spoplayer.app>",
+      "maintainer": "Code IA <pablocuches@gmail.com>",
       "icon": "build/icons",
       "target": [
         "AppImage",

@@ -14,6 +14,7 @@ export interface LibraryItemViewModel {
   addedAt: string;
   trackCount?: number;
   isOwned?: boolean;
+  isHidden?: boolean;
 }
 export type LibrarySortOption = "recent" | "title" | "creator";
 

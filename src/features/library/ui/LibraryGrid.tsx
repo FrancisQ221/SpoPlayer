@@ -13,7 +13,9 @@ import type {
 } from "../types";
 import { useTranslation } from "@/languages";
 import { useModalStore } from "../store/modalStore";
-import { LuTrash2 } from "react-icons/lu";
+import { useHiddenPlaylistsStore } from "../store/hiddenPlaylistsStore";
+import { useToast } from "@/shared/ui";
+import { LuTrash2, LuEye, LuEyeOff } from "react-icons/lu";
 import {
   More2Fill,
   PlaylistFill,
@@ -64,6 +66,14 @@ function LoadingSkeletonList() {
 
 function useItemMenuItems(item: LibraryItemViewModel): DropdownMenuItem[] {
   const { t } = useTranslation();
+  const { toast } = useToast();
+  const isOwnedPlaylist =
+    item.kind === "playlist" &&
+    Boolean(item.isOwned || item.href.startsWith("/library/playlist"));
+  const isHidden = useHiddenPlaylistsStore((s) => s.hiddenIds.includes(item.id));
+  const hidePlaylist = useHiddenPlaylistsStore((s) => s.hidePlaylist);
+  const unhidePlaylist = useHiddenPlaylistsStore((s) => s.unhidePlaylist);
+
   return useMemo(() => {
     const entityType =
       item.kind === "artist"
@@ -71,25 +81,60 @@ function useItemMenuItems(item: LibraryItemViewModel): DropdownMenuItem[] {
         : item.kind === "album"
           ? "album"
           : "playlist";
-    return [
-      {
-        id: "remove-from-library",
-        label: t("common.remove_from_library"),
-        icon: <LuTrash2 size={15} />,
-        danger: true,
+    const items: DropdownMenuItem[] = [];
+
+    if (isOwnedPlaylist) {
+      items.push({
+        id: "toggle-hide-playlist",
+        label: isHidden ? "Mostrar playlist" : "Ocultar playlist",
+        icon: isHidden ? <LuEye size={15} /> : <LuEyeOff size={15} />,
         onClick: () => {
-          useModalStore.getState().openRemoveFromLibrary({
-            id: item.id,
-            title: item.title,
-            coverUrl: item.imageUrl,
-            type: entityType,
-            subtitle: item.subtitle,
-            isOwned: item.isOwned ?? (item.kind === "playlist" ? item.href.startsWith("/library/playlist") : false),
-          });
+          if (isHidden) {
+            unhidePlaylist(item.id);
+            toast(`"${item.title}" ahora es visible`, "info");
+          } else {
+            hidePlaylist(item.id);
+            toast(`"${item.title}" ocultada`, "info", {
+              description: "Puedes volver a verla en Biblioteca → Ocultas",
+            });
+          }
         },
+      });
+    }
+
+    items.push({
+      id: "remove-from-library",
+      label: t("common.remove_from_library"),
+      icon: <LuTrash2 size={15} />,
+      danger: true,
+      onClick: () => {
+        useModalStore.getState().openRemoveFromLibrary({
+          id: item.id,
+          title: item.title,
+          coverUrl: item.imageUrl,
+          type: entityType,
+          subtitle: item.subtitle,
+          isOwned: item.isOwned ?? (item.kind === "playlist" ? item.href.startsWith("/library/playlist") : false),
+        });
       },
-    ];
-  }, [item.id, item.title, item.imageUrl, item.subtitle, item.kind, item.isOwned, item.href, t]);
+    });
+
+    return items;
+  }, [
+    item.id,
+    item.title,
+    item.imageUrl,
+    item.subtitle,
+    item.kind,
+    item.isOwned,
+    item.href,
+    isOwnedPlaylist,
+    isHidden,
+    hidePlaylist,
+    unhidePlaylist,
+    toast,
+    t,
+  ]);
 }
 
 function LibraryItemCard({ item }: { item: LibraryItemViewModel }) {
@@ -116,6 +161,7 @@ function LibraryItemCard({ item }: { item: LibraryItemViewModel }) {
       variant={item.kind === "artist" ? "artist" : "playlist"}
       href={item.href}
       menuItems={menuItems}
+      isHidden={item.isHidden}
     />
   );
 }
@@ -171,16 +217,26 @@ function LibraryItemRow({ item }: { item: LibraryItemViewModel }) {
         </div>
 
         <div className="min-w-0 flex flex-col gap-[2px]">
-          <h3
-            className="m-0 max-w-[min(52vw,560px)] overflow-hidden text-ellipsis whitespace-nowrap text-[16px] leading-[1.2] text-text-primary"
-            style={{
-              fontFamily: "var(--font-inter), sans-serif",
-              fontWeight: 400,
-            }}
-            title={item.title}
-          >
-            {item.title}
-          </h3>
+          <div className="flex items-center gap-[8px]">
+            <h3
+              className={`m-0 max-w-[min(52vw,560px)] overflow-hidden text-ellipsis whitespace-nowrap text-[16px] leading-[1.2] ${
+                item.isHidden ? "text-text-secondary" : "text-text-primary"
+              }`}
+              style={{
+                fontFamily: "var(--font-inter), sans-serif",
+                fontWeight: 400,
+              }}
+              title={item.title}
+            >
+              {item.title}
+            </h3>
+            {item.isHidden && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 text-[10.5px] font-medium text-text-secondary shrink-0">
+                <LuEyeOff size={10} />
+                Oculta
+              </span>
+            )}
+          </div>
           <p
             className="m-0 flex min-w-0 items-center text-[15px] leading-[1.2] overflow-hidden text-text-secondary"
             style={{

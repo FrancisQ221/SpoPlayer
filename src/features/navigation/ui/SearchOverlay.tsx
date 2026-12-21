@@ -143,6 +143,13 @@ export default function SearchOverlay({
       run: () => navigate("/settings?tab=Appearance"),
     },
     {
+      id: "cmd-settings-about",
+      label: "Acerca de Code IA & Creadores",
+      category: "Navegación",
+      keywords: "code ia empresa creadores origen quienes somos github",
+      run: () => navigate("/settings?tab=About"),
+    },
+    {
       id: "cmd-profile-night",
       label: "Activar Modo Noche (OLED · 30 min · Calidez)",
       category: "Ambientes",

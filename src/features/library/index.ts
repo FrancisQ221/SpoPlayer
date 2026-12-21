@@ -17,6 +17,7 @@ export { default as RemoveFromPlaylistModal } from "./ui/modals/RemoveFromPlayli
 export { default as RemoveFromLibraryModal } from "./ui/modals/RemoveFromLibraryModal";
 export { default as ImportLikesModal } from "./ui/modals/ImportLikesModal";
 export { default as ImportReviewModal } from "./ui/modals/ImportReviewModal";
+export { useHiddenPlaylistsStore } from "./store/hiddenPlaylistsStore";
 
 // Types
 export * from "./types";

@@ -13,6 +13,7 @@ import {
   useLikedTrackCount,
   useAddPlaylistTracks,
   useLikeTrack,
+  useHiddenPlaylistsStore,
 } from "@/features/library";
 import { ApiError } from "@/shared/api";
 import {
@@ -21,6 +22,7 @@ import {
   useDynamicLogo,
 } from "@/features/settings";
 import { Tooltip, useToast } from "@/shared/ui";
+import { APP_VERSION } from "@/shared/config/version";
 import {
   LayoutLeftLine,
   AddLine,
@@ -51,6 +53,7 @@ function Sidebar({
   const { data: likedCount } = useLikedTrackCount();
   const addPlaylistTrack = useAddPlaylistTracks();
   const likeTrackMutation = useLikeTrack();
+  const hiddenIds = useHiddenPlaylistsStore((s) => s.hiddenIds);
   const { toast } = useToast();
   const [dragOverTargetId, setDragOverTargetId] = useState<string | null>(null);
   const { logoSrc, accentColor } = useDynamicLogo();
@@ -97,7 +100,8 @@ function Sidebar({
   };
 
   const { appPlaylists, importedPlaylists } = useMemo(() => {
-    const list = playlistsData?.playlists ?? [];
+    const hiddenSet = new Set(hiddenIds);
+    const list = (playlistsData?.playlists ?? []).filter((p) => !hiddenSet.has(p.id));
     let importedIds: string[] = [];
     try {
       importedIds = JSON.parse(localStorage.getItem("spoplayer:imported-playlists") || "[]");
@@ -141,7 +145,7 @@ function Sidebar({
     }
 
     return { appPlaylists: appCreated, importedPlaylists: allImported };
-  }, [playlistsData, externalPlaylists]);
+  }, [playlistsData, externalPlaylists, hiddenIds]);
 
   const isRouteActive = (href: string) => {
     return pathname === href || pathname?.startsWith(`${href}/`);
@@ -646,7 +650,27 @@ function Sidebar({
             )}
           </div>
         </nav>
-        <div className="pb-4" />
+        {isExpanded ? (
+          <div className="px-3 pb-3 pt-1.5 border-t border-white/[0.06] shrink-0">
+            <Link
+              to="/settings?tab=About"
+              title="Conocer más sobre Code IA y los creadores de SpoPlayer"
+              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.025] hover:bg-white/[0.06] border border-white/[0.05] hover:border-indigo-400/35 text-[11px] text-white/60 hover:text-white transition-all no-underline"
+            >
+              <span className="inline-flex items-center gap-1.5 truncate font-semibold">
+                <span>Code</span>
+                <span className="rounded border border-indigo-400/50 bg-[#0d1326] px-1 py-0 text-[9px] font-extrabold text-cyan-300 leading-tight">
+                  IA
+                </span>
+              </span>
+              <span className="font-mono text-[10px] text-white/40 shrink-0">
+                v{APP_VERSION}
+              </span>
+            </Link>
+          </div>
+        ) : (
+          <div className="pb-4" />
+        )}
       </div>
     </aside>
   );

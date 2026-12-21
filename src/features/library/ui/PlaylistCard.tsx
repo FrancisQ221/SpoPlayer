@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { memo, useCallback, useState } from "react";
-import { PlaylistFill, PlayFill } from "@mingcute/react";
+import { PlaylistFill, PlayFill, More2Fill } from "@mingcute/react";
+import { LuEyeOff } from "react-icons/lu";
 import DropdownMenu from "@/shared/ui/DropdownMenu";
 import type { DropdownMenuItem } from "@/shared/ui/DropdownMenu";
 import type { PlaylistVariant } from "../types";
@@ -16,6 +17,7 @@ export interface PlaylistCardProps {
   onClick?: () => void;
   className?: string;
   menuItems?: DropdownMenuItem[];
+  isHidden?: boolean;
 }
 
 function CoverCollage({ urls, title }: { urls: string[]; title: string }) {
@@ -72,6 +74,7 @@ function PlaylistCard({
   onClick,
   className = "",
   menuItems,
+  isHidden = false,
 }: PlaylistCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState<{
@@ -140,6 +143,28 @@ function PlaylistCard({
               <PlayFill size={16} />
             </span>
           )}
+          {isHidden && (
+            <span className="absolute top-2 left-2 z-20 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-semibold text-white/85 backdrop-blur-sm">
+              <LuEyeOff size={10} />
+              <span>Oculta</span>
+            </span>
+          )}
+          {menuItems && menuItems.length > 0 && (
+            <button
+              type="button"
+              aria-label="Opciones de playlist"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const rect = e.currentTarget.getBoundingClientRect();
+                setMenuPosition({ x: rect.left, y: rect.bottom + 4 });
+                setMenuOpen((o) => !o);
+              }}
+              className="absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-sm"
+            >
+              <More2Fill size={15} />
+            </button>
+          )}
         </div>
       </div>
       <div
@@ -147,7 +172,7 @@ function PlaylistCard({
           variant === "artist" ? "items-center text-center" : ""
         }`}
       >
-        <span className="truncate text-[14px] font-[500] text-text-primary">
+        <span className={`truncate text-[14px] font-[500] ${isHidden ? "text-text-secondary" : "text-text-primary"}`}>
           {title}
         </span>
         <span className="truncate text-[13px] text-text-tertiary">

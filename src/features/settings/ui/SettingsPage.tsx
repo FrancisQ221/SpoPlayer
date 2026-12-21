@@ -203,7 +203,24 @@ export default function SettingsPage() {
       }
     }
 
-    if ("code ia creadores origen acerca".includes(query) || query.includes("code ia")) {
+    const aboutKeywords = [
+      "code ia",
+      "empresa",
+      "creador",
+      "creadores",
+      "origen",
+      "quienes somos",
+      "quiénes somos",
+      "francis",
+      "criss",
+      "soycriss",
+      "donar",
+      "apoyar",
+      "github",
+      "acerca",
+      "software libre",
+    ];
+    if (aboutKeywords.some((kw) => kw.includes(query) || query.includes(kw))) {
       set.add("About");
     }
 

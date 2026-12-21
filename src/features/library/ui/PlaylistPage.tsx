@@ -20,7 +20,8 @@ import {
 } from "@mingcute/react";
 import { useOfflineStore, offlineManager } from "@/features/offline";
 import { AnimatePresence, motion } from "framer-motion";
-import { LuPencil, LuTrash2, LuText, LuShuffle } from "react-icons/lu";
+import { LuPencil, LuTrash2, LuText, LuShuffle, LuEye, LuEyeOff } from "react-icons/lu";
+import { useHiddenPlaylistsStore } from "../store/hiddenPlaylistsStore";
 import { buildShareUrl } from "@/shared/utils/share";
 import Button from "@/shared/ui/Button";
 import DropdownMenu from "@/shared/ui/DropdownMenu";
@@ -129,6 +130,10 @@ function LibraryPlaylistContent() {
   const { t } = useTranslation();
   const hasCustomBg = useIsContentTransparent();
   const lowPowerVisuals = useCustomizationStore((s) => s.lowPowerVisuals);
+  const isHidden = useHiddenPlaylistsStore((s) =>
+    decodedId && !isLikesMode ? s.hiddenIds.includes(decodedId) : false,
+  );
+  const toggleHidden = useHiddenPlaylistsStore((s) => s.toggleHidden);
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
@@ -767,6 +772,12 @@ function LibraryPlaylistContent() {
                           <span>Offline</span>
                         </div>
                       )}
+                      {!isLikesMode && isHidden && (
+                        <div className="inline-flex h-[26px] items-center gap-[5px] rounded-md px-[8px] text-[11.5px] font-medium select-none bg-white/10 border border-white/15 text-text-secondary">
+                          <LuEyeOff size={12} />
+                          <span>Oculta</span>
+                        </div>
+                      )}
                     </div>
                   }
                   primaryAction={
@@ -883,6 +894,33 @@ function LibraryPlaylistContent() {
                         </Button>
 
                         {!isLikesMode && (
+                          <Button
+                            variant={hasCustomBg ? "glass-action" : "outline"}
+                            onClick={() => {
+                              if (!decodedId || !viewData) return;
+                              const nowHidden = toggleHidden(decodedId);
+                              toast(
+                                nowHidden
+                                  ? `"${viewData.title}" ocultada`
+                                  : `"${viewData.title}" ahora es visible`,
+                                "info",
+                                nowHidden
+                                  ? { description: "Puedes volver a verla en Biblioteca → Ocultas" }
+                                  : undefined,
+                              );
+                            }}
+                            className={`!h-[36px] !w-[36px] shrink-0 !p-0 flex items-center justify-center ${
+                              isHidden
+                                ? "!border-[var(--accent-primary,#00f59b)] !text-[var(--accent-primary,#00f59b)] bg-[var(--accent-primary,#00f59b)]/15"
+                                : "text-text-primary"
+                            }`}
+                            title={isHidden ? "Mostrar playlist en Biblioteca y barra lateral" : "Ocultar playlist de Biblioteca y barra lateral"}
+                          >
+                            {isHidden ? <LuEye size={16} /> : <LuEyeOff size={16} />}
+                          </Button>
+                        )}
+
+                        {!isLikesMode && (
                           <DropdownMenu
                             trigger={
                               <Button
@@ -905,6 +943,24 @@ function LibraryPlaylistContent() {
                                 icon: <LuText size={15} />,
                                 label: t("common.edit_description"),
                                 onClick: () => setIsEditingDescription(true),
+                              },
+                              {
+                                id: "toggle-hide",
+                                icon: isHidden ? <LuEye size={15} /> : <LuEyeOff size={15} />,
+                                label: isHidden ? "Mostrar playlist" : "Ocultar playlist",
+                                onClick: () => {
+                                  if (!decodedId || !viewData) return;
+                                  const nowHidden = toggleHidden(decodedId);
+                                  toast(
+                                    nowHidden
+                                      ? `"${viewData.title}" ocultada`
+                                      : `"${viewData.title}" ahora es visible`,
+                                    "info",
+                                    nowHidden
+                                      ? { description: "Puedes volver a verla en Biblioteca → Ocultas" }
+                                      : undefined,
+                                  );
+                                },
                               },
                               {
                                 id: "share",
